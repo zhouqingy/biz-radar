@@ -143,11 +143,26 @@ jobs:
           # 就是因为这步整站失败被 continue-on-error 吞掉，而后面没有任何一处
           # 关心「本轮到底新增了几条」。这里只把两个数字写进 GITHUB_ENV，
           # 由最后的「7) 采集健康判定」决定是否标红；采集的失败容忍度不变。
+          # ── 2026-11-30 §5.129：沙箱代采增量 ──────────────────────────
+          # 采集主责在沙箱（§5.90），CI 这步是兜底且三站常态拒访。要判「真失效」
+          # 就得知道**沙箱今天有没有往 raw 里补东西**——判据用 raw 池条数的净增量：
+          # 沙箱在 14:00 采集后推 raw，CI 再跑，池子已经变大了。
+          # 采集前先记基线，采集完再比，差值 = 本轮新增（不分来源）。
+          _raw_before=$(python raw_pool_count.py 2>/dev/null || echo 0)
+          case "$_raw_before" in ''|*[!0-9]*) _raw_before=0;; esac
+          echo "raw 池基线（采集前）: $_raw_before"
           python collect_v4.py --days 3 --perkw 80 \
             --sites 江苏,浙江,合肥,苏州,常州,安庆 --merge 2>&1 | tee /tmp/crawl.log \
             || echo "::warning::collect_v4 非零退出（日志已完整落在 /tmp/crawl.log），继续做统计"
           _add=$(grep -o '合计新增 [0-9]* 条' /tmp/crawl.log | tail -1 | grep -o '[0-9]\+' | head -1)
           _fail=$(grep -c '✗ 整站失败' /tmp/crawl.log || true)
+          # raw 池净增量：>0 说明有人（沙箱或 CI）今天真的往库里补了东西
+          _raw_after=$(python raw_pool_count.py 2>/dev/null || echo 0)
+          case "$_raw_after" in ''|*[!0-9]*) _raw_after=0;; esac
+          _fresh=$(( _raw_after - _raw_before ))
+          [ "$_fresh" -lt 0 ] && _fresh=0
+          echo "raw 池（采集后）: $_raw_after ｜ 净增 $_fresh 条"
+          echo "SANDBOX_FRESH=${_fresh}" >> "$GITHUB_ENV"
           echo "CRAWL_ADDED=${_add:-0}" >> "$GITHUB_ENV"
           echo "CRAWL_FAILED=${_fail:-0}" >> "$GITHUB_ENV"
           echo "本轮采集：新增 ${_add:-0} 条 · 整站失败 ${_fail:-0} 站"
@@ -684,18 +699,38 @@ jobs:
           case "$F" in ''|*[!0-9]*) F=0;; esac
           echo "本轮采集新增: $A 条 | 整站失败: $F 站"
           echo "库内条数: ${META_TOTAL:-?} | 数据日期: ${META_ASOF:-?} | meta.new: ${META_NEW:-?}"
-          # 已知 GHA 出口拒访仍保留原因说明，但“3 站以上失败且 0 新增”
-          # 不能再以 success 收尾；先完成通知，再由最后的健康闸门判红。
+          # ══ 2026-11-30 §5.129 用户拍板 B 方案 ══════════════════════════
+          # 问题：判据只看 CI 侧「F>=3 且 A==0」，但浙江/合肥/安庆长期拒 GHA 出口 IP
+          #   （浙江返回 attack.jinxibei.com 劫持页、合肥/安庆 403），这三站是**常态挂**。
+          #   采集主责 2026-11-21 已移交沙箱（§5.90），CI 侧降为兜底——于是 CI 侧
+          #   每天必然 0 新增，闸门每天必红，「更新失败」这个字眼失去了信息量。
+          # 但也不能简单降成 warning（A 方案）：那样真·采集失效时彻底不报警。
+          # B 方案＝加「沙箱代采」豁免，三个条件同时成立才算实质失效：
+          #   ① CI 侧整站失败 >= 3 站且新增 0 条（原判据）
+          #   ② 沙箱侧今日也没往 raw 里补进任何新东西（SANDBOX_FRESH=0）
+          #   ③ 数据日期（dataAsOf）也没往前推（META_NEW=0）
+          # 即：两边都没捞到东西、库里还是旧数据 → 这才是真的停了，判红。
+          # 任意一方有进展 → 降为 warning，红叉消失但报警能力保留。
+          SB="${SANDBOX_FRESH:-0}"
+          case "$SB" in ''|*[!0-9]*) SB=0;; esac
+          MN="${META_NEW:-0}"
+          case "$MN" in ''|*[!0-9]*) MN=0;; esac
           if [ "$F" -ge 3 ] && [ "$A" -eq 0 ]; then
-            echo "::error::采集实质失效：$F 站整站失败且新增 0 条（可能为源站拒 GHA IP）"
-            echo "HEALTH_FAILED=1" >> "$GITHUB_ENV"
+            if [ "$SB" -ge 1 ] || [ "$MN" -ge 1 ]; then
+              echo "::warning::CI 侧 $F 站拒访（源站封 GHA IP），但沙箱今日代采 ${SB} 条 / 库内新增 ${MN} 条，数据有推进，不判失效"
+            else
+              echo "::error::采集实质失效：CI 侧 $F 站失败且新增 0 条，沙箱今日也未补采，库内无新增（两边都空）"
+              echo "HEALTH_FAILED=1" >> "$GITHUB_ENV"
+            fi
           elif [ "$F" -ge 3 ]; then
             echo "::warning::$F 站整站失败，但本轮仍有 $A 条新增"
           fi
           echo "采集健康状态已记录（结论见收工邮件与最终闸门）"
           # 把结论写成一行摘要，交给下一步「8) 收工通知」直接引用，
           # 免得邮件脚本再解析一遍日志（解析口径一分叉就会说两种话）。
-          if [ "$F" -ge 3 ] && [ "$A" -eq 0 ]; then
+          if [ "$F" -ge 3 ] && [ "$A" -eq 0 ] && [ "$SB" -ge 1 ]; then
+            echo "HEALTH_NOTE=✅ CI 侧 $F 站拒访（封 GHA IP），已由沙箱代采 ${SB} 条补齐" >> "$GITHUB_ENV"
+          elif [ "$F" -ge 3 ] && [ "$A" -eq 0 ]; then
             echo "HEALTH_NOTE=⚠ $F 站对 CI 出口 IP 拒访（源站封 GHA IP，沙箱侧已代采，见底稿 §5.90）" >> "$GITHUB_ENV"
           elif [ "$F" -ge 3 ]; then
             echo "HEALTH_NOTE=⚠ $F 站整站失败，但仍有 $A 条新增" >> "$GITHUB_ENV"
