@@ -1142,8 +1142,16 @@ try:
                                                    '签约', '拟建', '新建', '建设', '开工',
                                                    '奠基', '拟在'))
                  else '海外投资')
-        overseas.append({'name': _hit3, 'title': _ft, 'desc': (_fi.get('sum') or '')[:200],
-                         'date': _fi.get('d') or '', 'tag': _tag3, 'grp': '',
+        # 2026-11-30 §5.127：字段名写错了。raw/oversea_flash.json 用的是
+        #   summary / date（全名），这里读的是 sum / d —— 于是并入线索档案的每一条
+        #   desc、date 都是空字符串，卡片上时间是空的、摘要也是空的；grp 还硬写成 ''。
+        #   中伟印尼 40 万吨电解铝上线后肉眼可见（date:"" desc:""），才发现这处一直错。
+        #   兼容读法：全名优先，旧短名兜底（将来 raw 变格式也不至于又静默空掉）。
+        _fsum = _fi.get('summary') or _fi.get('sum') or _fi.get('snip') or ''
+        _fdate = _fi.get('date') or _fi.get('d') or ''
+        _fgrp = _fi.get('leadIndustry') or _fi.get('grp') or ''
+        overseas.append({'name': _hit3, 'title': _ft, 'desc': _fsum[:200],
+                         'date': _fdate, 'tag': _tag3, 'grp': _fgrp,
                          'url': _fi.get('url', ''), 'rel': 6, 'src': _fi.get('src', '海外速览')})
         _ovtitles.add(_ft[:40])
         _n3 += 1
