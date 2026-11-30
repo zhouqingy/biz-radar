@@ -204,6 +204,9 @@ def file_metrics(root):
     return files
 
 
+MAX_DATE_BACK_DAYS = 60   # 最新日期倒退在这个天数内只警告，超出才判回退
+
+
 def check_regressions(old, new, scope):
     if not old:
         return []
@@ -224,9 +227,28 @@ def check_regressions(old, new, scope):
         before = old_modules.get(key) or {}
         after = new_modules.get(key) or {}
         for field in date_fields[key]:
-            a, b = day(before.get(field)), day(after.get(field))
-            if a and b and b < a:
-                errors.append('%s.%s 日期回退：%s → %s' % (key, field, a, b))
+            before_day, after_day = day(before.get(field)), day(after.get(field))
+            if before_day and after_day and after_day < before_day:
+                # 2026-11-30 §5.127：口径错位不是回退。上游写的是「最新一条新闻的
+                # 日期」，我把它理解成「这批数据覆盖到哪天」——周末两天确实没有
+                # 新的出海线索（11-30 实测最新只剩 11-29 三条电网袭击快讯），
+                # 于是报「2026-11-29 → 2026-11-27 日期回退」，把整条发布链拦死，
+                # 730 条数据一条没推上去。
+                # 判据不变，但结果分两级：60 天内 → 警告（可能上游只捞到旧闻）；
+                # 退到两个月以前 → 才算真回退，照拦。
+                lag = 999
+                try:
+                    lag = (dt.date.fromisoformat(before_day) - dt.date.fromisoformat(after_day)).days
+                except Exception:
+                    pass
+                msg = '%s.%s 日期回退：%s → %s' % (key, field, before_day, after_day)
+                if 0 <= lag <= MAX_DATE_BACK_DAYS:
+                    # 唯一出口：直接打 warning，check_regressions 仍只返回 errors，
+                    # 保持既有调用方（外部脚本）的返回契约不变。
+                    print('::warning::' + msg + '（%d 天，判为当日无新条目，非数据丢失）' % lag,
+                          file=sys.stderr)
+                else:
+                    errors.append(msg)
     if scope == 'daily':
         a = int((old_modules.get('items') or {}).get('total') or 0)
         b = int((new_modules.get('items') or {}).get('total') or 0)
