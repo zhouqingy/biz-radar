@@ -1,8 +1,18 @@
 {
- "updated": "2026-11-27 09:13",
+ "updated": "2026-11-30 12:05",
  "n_src": 17,
- "archived": 59,
+ "archived": 61,
  "items": [
+  {
+   "t": "中国能建江苏院总承包的内蒙古巴彦淖尔德岭山40万千瓦/160万千瓦时电网侧独立储能电站项目倒送电成功",
+   "url": "http://www.jspdi.ceec.net.cn/art/2026/11/30/art_8540_2528929.html",
+   "d": "2026-11-30",
+   "src": "中国能源建设集团江苏省电力设计院有限公司（中国能建江苏院）",
+   "srcKind": "官网",
+   "tag": "行业动向",
+   "level": "S",
+   "sum": ""
+  },
   {
    "t": "中国能建华东院勘察设计的新疆规模最大热电联产项目喀什华电2×66万千瓦机组工程全面投产",
    "url": "https://www.ecepdi.ceec.net.cn/art/2026/11/22/art_14298_2518668.html",
@@ -94,8 +104,8 @@
    "sum": ""
   },
   {
-   "t": "人民网：阿联酋哈斯彦海水淡化EPC项目斩获国...",
-   "url": "http://www.sepco3.com/col/col16682/art/2026/art_cf52c2b387a745ee83cfa4070e701ddb.html",
+   "t": "山东电建三公司阿联酋哈斯彦海水淡化EPC项目...",
+   "url": "http://www.sepco3.com/col/col16677/ldghfb/art/2026/art_7b22ebcd27c649fd8a698734c8ea38eb.html",
    "d": "",
    "src": "山东电力建设第三工程有限公司",
    "srcKind": "官网",
@@ -118,16 +128,6 @@
    "url": "http://www.zepdi.ceec.net.cn/art/2026/10/26/art_17539_2528755.html",
    "d": "2026-10-26",
    "src": "中国能源建设集团浙江省电力设计院有限公司（中国能建浙江院）",
-   "srcKind": "官网",
-   "tag": "开工投产",
-   "level": "A",
-   "sum": ""
-  },
-  {
-   "t": "2026-10-08 华新莫桑比克栋多日产3000吨水泥窑线项目投产",
-   "url": "http://www.huaxincem.com/view/7065.html",
-   "d": "2026-10-08",
-   "src": "华新水泥股份有限公司（水泥出海·中亚/非洲）",
    "srcKind": "官网",
    "tag": "开工投产",
    "level": "A",
