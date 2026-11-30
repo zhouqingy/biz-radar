@@ -610,6 +610,9 @@ tr.ovg-row:hover td{background:#f7fbff}
 .ovstg{display:inline-flex;align-items:center;gap:0}
 .ovstg i{display:block;width:15px;height:6px;border-radius:3px;background:#dde3ec;margin-right:2px}
 .ovstg i.on{background:#2e7d5b}
+/* §5.130 意向档：空心圈 + 橙色文字，与「已进流程」的实心格区分开 */
+.ovstg i.plan{width:8px;height:8px;border-radius:50%;background:transparent;border:1.5px solid #d08a2c;margin-right:6px}
+.ovstg em.plan{color:#b4762a;font-weight:600}
 .ovstg em{font-style:normal;font-size:11px;color:#5a6572;margin-left:5px;white-space:nowrap}
 .ovstg em.none{color:var(--tx3)}
 .ovt-last{font-size:11.5px;color:var(--tx3);margin-top:3px;line-height:1.55}
@@ -7176,8 +7179,14 @@ var ovClueOpen = '';   // 当前弹层展示的单位名；'' = 关闭
    ⚠ 判断顺序很重要：「已投产」要先于「计划投产」检查，
    否则「计划年底前投产」会被当成已经投产（华友 Pomalaa 实测踩过）。
    所以每条都先排除未来时态（计划/拟/将/预计/力争/目标/有望/待），再认既成事实。 */
-var OV_STAGES = ['签约', '备案', '开工', '投产'];
+var OV_STAGES = ['意向', '签约', '备案', '开工', '投产'];
 var OV_FUTURE = /计划|拟|将于|预计|力争|目标|有望|待|争取|预期|将于|将于/;
+/* 2026-11-30 §5.130「加第五档」：意向档特征词 = 起念头/前期研究/在外洽谈/外媒传闻。
+   ⚠ 不要加「已备案」——那是第 2 档的既成事实，加进来等于把已备案说成意向。
+   只收「此前置态」：前期磋商 / 待签约 / 在谈 / 意向·挂起。 */
+var OV_INTENT = /研究|正考虑|考虑|研判|评估|洽谈|磋商|接洽|探讨|拟建|拟在|拟投资|拟收购|计划投资|据外媒|知情人士|消息人士|传闻|未立项|未公告|尚在论证|正在论证|可行性研究|前期工作|前期磋商|意向·挂起|挂起跟踪|待签约|正在洽谈|在谈/;
+/* 意向档必须同时带具体动作，防止只凭「未公告」三字就把无关条目拽进来 */
+var OV_ACT = /建|投资|收购|扩产|扩建|新建|签约|设立|布局|落地|投产|开工|并购|增资/;
 
 function ovStage(t) {
   var s = String(t || '');
@@ -7188,15 +7197,20 @@ function ovStage(t) {
     var g = segs[i];
     var fut = OV_FUTURE.test(g);
     var v = -1;
-    if (/已(投产|达产|商运|并网|投运)|建成投产|正式投产|投产成功|全部投运|全面达产|点火成功|满产/.test(g)) v = 3;
-    else if (/开工|奠基|破土|首根|吊装|进场施工|封顶/.test(g)) v = 2;
-    else if (!fut && /投产|达产|满产|量产|点火|并网|商运|投运/.test(g)) v = 3;
-    else if (!fut && /施工|在建|建设有序推进|推进中|设备调试|试生产|设备安装/.test(g)) v = 2;
-    else if (/备案|核准|获批|证书|审批通过|ODI 获批|取得.{0,6}证书/.test(g)) v = 1;
-    else if (/签约|签署|备忘录|谅解|框架协议|中标|合同|交割|收购|投资协议/.test(g)) v = 0;
+    /* ★ 第 0 档「意向」最先判：还没签约/备案，只在研究或洽谈。
+       为什么放最前而不是当兜底：若走兜底，「拟建 40 万吨电解铝」里的「建设」
+       会被后面的备案档吃掉，把「八字没一撇」说成「已备案」，比不显示更误导。 */
+    if (OV_INTENT.test(g) && OV_ACT.test(g) &&
+        !/已(签约|签署|中标|备案|核准|开工|投产|并网|投运)|正式签约|合同已签/.test(g)) v = 0;
+    else if (/已(投产|达产|商运|并网|投运)|建成投产|正式投产|投产成功|全部投运|全面达产|点火成功|满产/.test(g)) v = 4;
+    else if (/开工|奠基|破土|首根|吊装|进场施工|封顶/.test(g)) v = 3;
+    else if (!fut && /投产|达产|满产|量产|点火|并网|商运|投运/.test(g)) v = 4;
+    else if (!fut && /施工|在建|建设有序推进|推进中|设备调试|试生产|设备安装/.test(g)) v = 3;
+    else if (/备案|核准|获批|证书|审批通过|ODI 获批|取得.{0,6}证书/.test(g)) v = 2;
+    else if (/签约|签署|备忘录|谅解|框架协议|中标|合同|交割|收购|投资协议/.test(g)) v = 1;
     /* 「新建 / 建设 / 扩建 / 拟投资」= 已决定要建，但还没到开工。
        这一档必须放在最后兜底：它太宽，先判会吃掉备案和签约。 */
-    else if (/新建|建设|扩建|扩产|拟投资|投资建设|二期|三期/.test(g)) v = 1;
+    else if (/新建|建设|扩建|扩产|拟投资|投资建设|二期|三期/.test(g)) v = 2;
     if (v > best) best = v;
   }
   return best;
@@ -7226,8 +7240,9 @@ function ovGroupClue(L) {
     /* 全程都认不出时，用更宽的兜底词再试一遍（收入、产能、订单这类也算在推进） */
     if (g.stage < 0) {
       for (var _j = g.rows.length - 1; _j >= 0; _j--) {
+        /* §5.130 档位顺延后：原 2（旧=开工）应为新 3（开工）；不改会把「已在推进」降成「已备案」 */
         if (/产能|收入|营收|订单|扩产|达产|产量|出口|发运|供地|土地|设备调试/.test(g.rows[_j].title || '')) {
-          g.stage = 2; break;
+          g.stage = 3; break;
         }
       }
     }
@@ -7308,9 +7323,15 @@ function ovRenderClue(d) {
     /* 一家单位多个切口时取最近那条的；为空则留空 */
     var ds = String(o.title || '');
     /* 阶段进度条 */
+    /* §5.130：4 格改 5 格。意向档用空心圈单独表达——它还没进流程，点亮实心格
+       会把「八字没一撇」说成「已在推进」。实心格只从「签约」开始算。 */
     var stg = '<span class="ovstg">';
-    for (var i = 0; i < 4; i++) stg += '<i class="' + (g.stage >= i ? 'on' : '') + '"></i>';
-    stg += '<em class="' + (g.stage < 0 ? 'none' : '') + '">' +
+    if (g.stage === 0) {
+      stg += '<i class="plan"></i>';
+    } else {
+      for (var i = 1; i < 5; i++) stg += '<i class="' + (g.stage >= i ? 'on' : '') + '"></i>';
+    }
+    stg += '<em class="' + (g.stage < 0 ? 'none' : (g.stage === 0 ? 'plan' : '')) + '">' +
       (g.stage < 0 ? '未识别' : OV_STAGES[g.stage]) + '</em></span>';
     h += '<tr class="ovg-row pf-row-link" data-g="' + esc(g.name) + '">' +
       '<td class="ovt-own"><b>' + esc(g.name) + '</b>' +
