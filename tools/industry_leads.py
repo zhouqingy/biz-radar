@@ -22,7 +22,10 @@ GEO = (
 
 # 行业词是“潜在用能场景”，不是①库收标词。能源机会只作跟进方向，不断言已经采购。
 INDUSTRIES = (
-    ('电解铝/氧化铝', ('电解铝', '氧化铝', '铝冶炼'), '自备电厂、余热利用、储能'),
+    # ⚠「镍」单字命中面太大：中伟主业是镍，「中伟新材料…电解铝」里的「材料」
+    #   会先把镍判走，行业就错成镍冶炼。故「电解铝/氧化铝」放在最前，标题出现
+    #   「电解铝 / 铝冶炼」直接归铝，不再被镍抢走（2026-11-30 §5.126 实测）。
+    ('电解铝/氧化铝', ('电解铝', '氧化铝', '铝冶炼', '铝厂', '铝冶炼厂'), '自备电厂、余热利用、储能'),
     ('镍钴铜冶炼', ('镍', '钴', '铜冶炼', '铜业', '锌冶炼', '冶炼厂', '矿热炉', 'RKEF'),
      '自备电厂、煤气/余热发电、热电联产'),
     ('钢铁焦化', ('钢铁', '钢厂', '高炉', '烧结', '焦化', '焦炉', '焦炭', '热镀锌'),
@@ -110,6 +113,33 @@ def _actor(text, known_owners=()):
         listed = re.search(r'([\u4e00-\u9fff]{2,10}(?:股份|集团|科技|控股))', text)
         if listed:
             return listed.group(1)
+    # 关注名单企业常以“全称写法”出现在新闻里：名单写「中伟股份」，新闻写
+    # 「中伟新材料」「中伟新材料股份有限公司」—— 严格包含匹配不上，正文又没有
+    # 「中资/中国企业」字样，于是被判「中资主体待核」（2026-11-30 §5.126，中伟印尼
+    # 40 万吨电解铝那条就是这样被丢的）。这里按名单名的**核心词 + 后缀家族**匹配：
+    #   「中伟」+ (股份|新材料|新能源材料|科技|集团|控股|新材|国际|实业)…
+    # 只对 3 字以上核心名生效，避免短词误命中；主体名取正文里的完整称呼。
+    # ⚠ 后缀必须含「新材料 / 新能源材料」这类称号型词 —— 名单里「中伟股份」的
+    #   核心词是两个字，若只允许带「股份」，标题里的「中伟新材料」反倒匹配不上。
+    for name in names:
+        core = re.sub(r'(?:集团|控股|股份|有限公司|公司)$', '', str(name or ''))
+        if len(core) < 2:
+            continue
+        fam = re.search(re.escape(core) + r'(?:新材料|新能源材料|新材|股份|集团|控股|科技|实业|国际)',
+                        text)
+        if fam:
+            return fam.group(0)
+    # 名单外的大型中资民营集团：标题写「鼎森钢铁 / 赛轮 / 信发 / 青山」这类
+    # 「二字品牌 + 行业名」的写法，正文又没提「中资企业」。不用逐个加名单，
+    # 直接按「品牌+行业后缀」认：鼎森钢铁、赛轮轮胎、信发铝业…
+    # 只认这几个重资产出海行业，避免把国内小厂也认成线索主体。
+    # 注意别收紧成固定前置断言：中文标题常是「赛轮埃及轮胎二期…」，
+    # 品牌与动作词之间隔着国别，「(?<![汉字])」会把这些全挡掉（已踩过）。
+    brand = re.search(
+        r'([\u4e00-\u9fff]{2,4}(?:钢铁|铝业|铜业|镍业|轮胎|水泥|化工|焦化|矿业|有色|冶炼))'
+        r'(?=投资|拟|计划|签署|签约|扩建|新建|建设|开工|投产|增资|收购|埃及|印尼|越南|海外|在)', text)
+    if brand:
+        return brand.group(1)
     # “中资企业鼎森钢铁公司”这类明确中资语境，可在语境后提取实际主体，避免全部归成“中资”。
     chinese = re.search(
         r'(?:中资企业|中资公司|中企|中国企业|中方企业)'
@@ -181,15 +211,20 @@ def evaluate(row, known_owners=()):
     # 不能按固定行业顺序把水泥项目误归钢铁；标题无行业词才回退正文。
     ranked = []
     for order, (name, words, energy) in enumerate(INDUSTRIES):
-        hits = [title.rfind(k) for k in words if k in title]
+        hits = [(title.rfind(k), len(k)) for k in words if k in title]
         if hits:
-            ranked.append((max(hits), -order, (name, words, energy)))
+            # 字号优先、再卡靠右：标题里「铝冶炼厂」(4字) 压过「冶炼厂」(3字)，
+            # 否则「中伟…电解铝冶炼厂」会被判成镍冶炼（2026-11-30 §5.126 实测）。
+            best = max(hits, key=lambda x: (x[1], x[0]))
+            ranked.append((1, best[1], best[0], -order, (name, words, energy)))
     if not ranked:
         for order, (name, words, energy) in enumerate(INDUSTRIES):
-            hits = [text.rfind(k) for k in words if k in text]
-            if hits:
-                ranked.append((max(hits), -order, (name, words, energy)))
-    industry = max(ranked, default=(0, 0, None))[2]
+            best = max(((text.rfind(k), len(k)) for k in words if k in text),
+                       key=lambda x: (x[1], x[0]), default=None)
+            if best:
+                ranked.append((0, best[1], best[0], -order, (name, words, energy)))
+    # 标题字面 > 正文；同层按最长词 > 更靠右
+    industry = max(ranked, default=(0, 0, 0, 0, None))[4]
     if not industry:
         return {'ok': False, 'reason': '非目标高耗能产业'}
     stage = _stage(title) or _stage(text)
