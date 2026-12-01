@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-01 12:20",
- "n": 121,
+ "updated": "2026-12-01 13:54",
+ "n": 123,
  "classifier": "94a59cef",
  "leadQc": {
   "leads": 25,
-  "ratio": 0.205
+  "ratio": 0.203
  },
  "items": [
   {
@@ -113,6 +113,21 @@
    "chan": "auto"
   },
   {
+   "title": "通用技术国际马来西亚沙巴电力项目实现滚动开发",
+   "url": "https://news.goalfore.cn/latest/detail/109839.html",
+   "summary": "6月，国际公司所属中国能源与马来西亚Dynac集团正式签署沙巴州60MW快速发电项目合同，合同范围涵盖设计、采购、施工及调试等全流程。 在此基础上，中国能源于11月成功中标Acacia 100MW天然气发电站EPCC项目，项目业主为马来西亚沙巴能源公司。",
+   "date": "2026-12-01",
+   "datetime": "2026-12-01 00:00",
+   "src": "国复咨询",
+   "kw": "auto:国复咨询",
+   "sc": 6,
+   "tier": "A",
+   "tierwhy": "业务层级=selfplant（备案口径未覆盖）",
+   "sem": "KEEP",
+   "semwhy": "未命中已启用的过滤规则",
+   "chan": "auto"
+  },
+  {
    "title": "Ormat将收购加利福尼亚州Coso地热发电厂",
    "url": "https://news.goalfore.cn/latest/detail/109781.html",
    "summary": "截至2025年，科索地热电站群平均净发电容量为105 MW，装机容量为135 MW。 本次收购进一步扩大了Ormat在美国的地热资产组合，新增已签约运营的成熟发电资产，支持公司2028年增长目标。",
@@ -123,6 +138,21 @@
    "sc": 8,
    "tier": "S",
    "tierwhy": "工程含：热电",
+   "sem": "KEEP",
+   "semwhy": "未命中已启用的过滤规则",
+   "chan": "auto"
+  },
+  {
+   "title": "迪拜水电局未来三年拟招标30余座132kV变电站",
+   "url": "https://news.goalfore.cn/latest/detail/109817.html",
+   "summary": "迪拜电力和水务局（DEWA）电力输电网络战略投资已超过100亿迪拉姆。 01100亿迪拉姆投资，输电网络扩容正在加速 DEWA董事总经理兼CEO Saeed Mohammed Al Tayer表示，电力输电网络战略投资已超过100亿迪拉姆。",
+   "date": "2026-12-01",
+   "datetime": "2026-12-01 00:00",
+   "src": "国复咨询",
+   "kw": "auto:国复咨询",
+   "sc": 8,
+   "tier": "S",
+   "tierwhy": "工程含：水务",
    "sem": "KEEP",
    "semwhy": "未命中已启用的过滤规则",
    "chan": "auto"

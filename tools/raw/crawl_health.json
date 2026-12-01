@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-01",
+ "ci": {
+  "added": 2,
+  "failed": 3,
+  "rawAfter": 11529
+ },
+ "rawNet": 2,
+ "sandboxFresh": 0,
+ "metaNew": 0,
+ "metaAsOf": "unknown",
+ "verdict": "ok",
+ "note": "正常：CI 新增 2 条",
+ "lastSandbox": "",
+ "daysSinceSandbox": "",
+ "hist": [
+  {
+   "d": "2026-12-01",
+   "ci": 2,
+   "sb": 0,
+   "v": "ok"
+  }
+ ]
+}
