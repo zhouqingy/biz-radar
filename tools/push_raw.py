@@ -78,81 +78,136 @@ def main(argv):
         h.update(data)
         return h.hexdigest()
 
+    def _count_of(d):
+        """从一个已解析的 JSON 对象里数「条数」。本地/远端共用同一套判据。
+        ⚠ 2026-12-01 §5.140：原先只认 items/records/list/rows，
+          而 invest_pick.json 的列表放在 A / B（10 + 158 条），于是本地和远端都数成 0，
+          条数比对恒成立 → 132KB 的文件直接被放行。**统计口径不全 = 防护又白写一次。**
+        现在：先认常见键，再兜底「所有 list 值长度之和」，最后认 total_raw。"""
+        if isinstance(d, list):
+            return len(d)
+        if not isinstance(d, dict):
+            return -1
+        for k in ('items', 'records', 'list', 'rows'):
+            if isinstance(d.get(k), list):
+                return len(d[k])
+        n = sum(len(v) for v in d.values() if isinstance(v, list))
+        if n:
+            return n
+        if isinstance(d.get('total_raw'), int):
+            return d['total_raw']
+        return 0
+
     def _items(path):
-        """粗统计条数：顶层 list 用 len，dict 找常见列表键。解析失败返回 -1。"""
+        """本地文件条数：解析失败返回 -1（表示无法判断）。"""
         try:
             d = json.load(open(path, encoding='utf-8'))
         except Exception:
             return -1
-        if isinstance(d, list):
-            return len(d)
-        if isinstance(d, dict):
-            for k in ('items', 'records', 'list', 'rows'):
-                if isinstance(d.get(k), list):
-                    return len(d[k])
-            return 0
-        return -1
+        return _count_of(d)
 
     def _remote_items(remote, tok):
         """取远端文件条数。用 raw.githubusercontent（不走 API 限流、无 1MB 限制）。
-        取不到返回 -1（表示「无法判断」，此时不拦截——避免因网络问题把该推的也挡了）。"""
+        取不到返回 -1。调用方见到 -1 必须**跳过不推**（fail-closed），不能放行。"""
         try:
             import urllib.request
             url = 'https://raw.githubusercontent.com/%s/%s/main/%s' % (g.OWNER, g.REPO, remote)
             req = urllib.request.Request(url, headers={'User-Agent': 'bizradar-push'})
-            raw = urllib.request.urlopen(req, timeout=90).read().decode('utf-8', 'ignore')
+            raw = urllib.request.urlopen(req, timeout=25).read().decode('utf-8', 'ignore')
             s = raw.strip()
             if s.startswith('window.'):
                 s = s[s.index('=') + 1:].strip().rstrip(';')
-            d = json.loads(s)
-            if isinstance(d, list):
-                return len(d)
-            if isinstance(d, dict):
-                for k in ('items', 'records', 'list', 'rows'):
-                    if isinstance(d.get(k), list):
-                        return len(d[k])
-                return 0
+            return _count_of(json.loads(s))
         except Exception:
             return -1
-        return -1
 
-    # 一次性取远端整树，比逐个 Contents 请求快且不受 1MB 限制
-    head, _ = g.api('/git/ref/heads/main', tok)
-    remote_blob = {}
-    if head:
-        ct, _ = g.api('/git/commits/' + head['object']['sha'], tok)
-        if ct:
-            tr, _ = g.api('/git/trees/%s?recursive=1' % ct['tree']['sha'], tok)
-            if tr:
-                remote_blob = {x['path']: x['sha'] for x in tr.get('tree', []) if x.get('type') == 'blob'}
+    # 取远端每个文件的 blob sha。
+    # ⚠ 不要用 /git/trees?recursive=1：本仓库 raw/ 下有上百个大文件（含缓存、验证码图），
+    #   整树查询实测会卡住（任务里就是「一行不动、最后超时」，比报错更难查）。
+    #
+    # ★ 2026-12-01 §5.141 正解：**列目录，不要读文件** ★
+    #   踩坑经过：逐个 `/contents/<file>` 取 sha，对 ≥700KB 的文件会 IncompleteRead、
+    #   对 1MB+ 的会直接卡满；实测 raw.githubusercontent 下载 invest_zj 两次：
+    #   一次 244 秒超时、一次能通——沙箱到 raw 的链路本身极慢且抖动，不是代码问题。
+    #   但 **`/contents/tools/raw?ref=main`（目录）只要 2.4 秒**，一次返回全部 50 项的
+    #   元数据（含每个文件 blob sha），**不下载任何内容**。快照定位从此不再依赖大文件下载。
+    remote_blob, unknown, _dir_err = {}, {}, None
+    dinfo, derr = g.api('/contents/tools/raw?ref=main', tok)
+    if isinstance(dinfo, list):
+        for it in dinfo:
+            if it.get('type') == 'file' and it.get('sha'):
+                remote_blob[it['name']] = it['sha']
+        print('[push_raw] 远端目录快照：%d 个文件（一次列目录，未下载内容）' % len(remote_blob))
+    else:
+        _dir_err = str(derr)[:80] if derr else '返回值异常'
+        print('  ⚠ 列远端目录失败：%s' % _dir_err)
+
+    # 目录没拿到时，退化为逐个查（慢但能用）。仍然遵守 fail-closed。
     if not remote_blob:
-        print('[push_raw] ⚠ 取不到远端树，无法做陈旧校验。为安全起见中止（请检查网络/token）')
-        return 5
+        for x in pairs:
+            remote = x.split(':', 1)[1]
+            info, err = g.api('/contents/%s?ref=main' % remote, tok)
+            if info and info.get('sha'):
+                remote_blob[remote.split('/', 2)[-1]] = info['sha']
+            elif err and '404' not in str(err):
+                unknown[remote.split('/', 2)[-1]] = str(err)[:70]
+    print('[push_raw] 远端校验就绪：%d/%d 个文件能比对%s' % (
+        len([1 for x in pairs if x.split('/')[-1] in remote_blob]), len(pairs),
+        ('，%d 个取不到版本将跳过' % len(unknown)) if unknown else ''))
+
+    # 目录列表顺带给出每个文件的 size：白拿的「快照新旧」旁证，不用下载内容。
+    remote_size = {}
+    if isinstance(dinfo, list):
+        for it in dinfo:
+            if it.get('type') == 'file' and it.get('size'):
+                remote_size[it['name']] = it['size']
 
     skipped, keep = [], []
     for x in pairs:
         local, remote = x.split(':', 1)
-        rsha = remote_blob.get(remote)
+        name = os.path.basename(local)
+        rsha = remote_blob.get(name)
         lsha = _blob_sha(local)
-        if rsha and rsha == lsha:
-            skipped.append((os.path.basename(local), '内容与远端完全一致，无需推送', 0, 0))
+        if not rsha:
+            # fail-closed：远端版本查不到，就无法判断谁新谁旧 → 不推。
+            # 宁可少推一天，也不能再冲掉一次数据（同日已冲两次、两次都已回滚）。
+            why = '取不到远端版本，为防覆盖已跳过' if name in unknown else '远端无此文件，为防误建已跳过'
+            skipped.append((name, why, 0, 0))
             continue
-        if rsha:
-            # 内容不同：比条数。本地条数明显少于远端 → 判陈旧，跳过不推。
-            # 为什么必须比条数而不只比 sha：sha 只说明「不一样」，不说明谁新谁旧。
-            # 沙箱本地 raw 常是几天前的快照（§5.131），直接推会把远端较新的数据冲掉。
-            ln = _items(local)
-            rn = _remote_items(remote, tok)
-            if ln >= 0 and rn > 0 and ln < rn:
-                skipped.append((os.path.basename(local), '本地条数少于远端，判为陈旧', ln, rn))
-                continue
+        if rsha == lsha:
+            skipped.append((name, '内容与远端完全一致，无需推送', 0, 0))
+            continue
+        # 内容不同：判谁新。两条旁证，任一判陈旧就跳过：
+        #   ① 大小：本地明显比远端小（< 95%）→ 大概是旧快照，不用下载就能判；
+        #   ② 条数：本地条数少于远端 → 明确判陈旧。
+        # 为什么不能只比 sha：sha 只说明「不一样」，不说明谁新谁旧（§5.131 本地 raw 是旧快照）。
+        lsz = os.path.getsize(local)
+        rsz = remote_size.get(name)
+        if rsz and lsz < rsz * 0.95:
+            skipped.append((name, '本地体积明显小于远端，判为陈旧', lsz, rsz))
+            continue
+        ln = _items(local)
+        rn = _remote_items(remote, tok)
+        if rn < 0:
+            # 下载失败拿不到远端条数：若体积没变小（上面已排除），放行风险低；
+            # 但为守住「绝不覆盖」这条底线，仍按 fail-closed 跳过，让 CI 那一轮去采。
+            skipped.append((name, '取不到远端条数，为防覆盖已跳过', ln, -1))
+            continue
+        if ln >= 0 and rn > 0 and ln < rn:
+            skipped.append((name, '本地条数少于远端，判为陈旧', ln, rn))
+            continue
         keep.append(x)
     if skipped:
         print('\n[push_raw] ⚠ 以下文件已跳过（不推）：')
         for n, why, l, r in skipped:
-            extra = '' if l == 0 and r == 0 else '（本地 %s / 远端 %s 条）' % (l, r)
+            if '体积' in why:
+                extra = '（本地 %.0fKB / 远端 %.0fKB）' % (l / 1024.0, r / 1024.0)
+            elif l == 0 and r == 0:
+                extra = ''
+            else:
+                extra = '（本地 %s 条 / 远端 %s）' % (l if l >= 0 else '未知', r if r >= 0 else '未知')
             print('   %-26s %s%s' % (n, why, extra))
-        print('   ※ 本地 raw 若比远端旧，请先拉远端最新 raw 再采集，否则会把较新数据覆盖回旧版')
+        print('   ※ 跳过是保护，不是失败。本地 raw 若比远端旧，请先拉远端最新 raw 再采集')
     if not keep:
         print('[push_raw] 没有可安全推送的文件，已中止')
         return 4
@@ -166,4 +221,10 @@ def main(argv):
 
 
 if __name__ == '__main__':
+    # 无缓冲输出：进程若被 timeout 掐断，缓冲区里的日志会全部丢失，
+    # 任务里就表现成「一行输出没有、退出码 0」——这种静默失败最难查（12-01 踩过）。
+    try:
+        sys.stdout.reconfigure(line_buffering=True)
+    except Exception:
+        pass
     sys.exit(main(sys.argv[1:]))
