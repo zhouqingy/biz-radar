@@ -148,24 +148,23 @@ jobs:
           # 就得知道**沙箱今天有没有往 raw 里补东西**——判据用 raw 池条数的净增量：
           # 沙箱在 14:00 采集后推 raw，CI 再跑，池子已经变大了。
           # 采集前先记基线，采集完再比，差值 = 本轮新增（不分来源）。
+          # ── 2026-12-01 §5.132：统计窗口挪到「采集段结束」 ──────────────
+          # 原实现只在**这一步**算「合计新增」，可后面 3.9a / 3.9b / 3.11 等步骤
+          #   （含 3.10b 走 tzxm_approve.py 直写 raw）都还在往 raw 里写。
+          #   12-01 实测：日志明写「浙江 1194 → 1199（新增 5）· 合计新增 5 条」，
+          #   而 CRAWL_ADDED 记的是 0，闸门拿着这个假 0 去判「采集失效」——
+          #   判红判绿都可能是错的。
+          # 现在这一步只做两件事：记 raw 池基线、跑主采。汇总统一放到 3.12)。
           _raw_before=$(python raw_pool_count.py 2>/dev/null || echo 0)
           case "$_raw_before" in ''|*[!0-9]*) _raw_before=0;; esac
           echo "raw 池基线（采集前）: $_raw_before"
+          echo "RAW_BEFORE=${_raw_before}" >> "$GITHUB_ENV"
           python collect_v4.py --days 3 --perkw 80 \
             --sites 江苏,浙江,合肥,苏州,常州,安庆 --merge 2>&1 | tee /tmp/crawl.log \
             || echo "::warning::collect_v4 非零退出（日志已完整落在 /tmp/crawl.log），继续做统计"
-          _add=$(grep -o '合计新增 [0-9]* 条' /tmp/crawl.log | tail -1 | grep -o '[0-9]\+' | head -1)
           _fail=$(grep -c '✗ 整站失败' /tmp/crawl.log || true)
-          # raw 池净增量：>0 说明有人（沙箱或 CI）今天真的往库里补了东西
-          _raw_after=$(python raw_pool_count.py 2>/dev/null || echo 0)
-          case "$_raw_after" in ''|*[!0-9]*) _raw_after=0;; esac
-          _fresh=$(( _raw_after - _raw_before ))
-          [ "$_fresh" -lt 0 ] && _fresh=0
-          echo "raw 池（采集后）: $_raw_after ｜ 净增 $_fresh 条"
-          echo "SANDBOX_FRESH=${_fresh}" >> "$GITHUB_ENV"
-          echo "CRAWL_ADDED=${_add:-0}" >> "$GITHUB_ENV"
           echo "CRAWL_FAILED=${_fail:-0}" >> "$GITHUB_ENV"
-          echo "本轮采集：新增 ${_add:-0} 条 · 整站失败 ${_fail:-0} 站"
+          echo "main 采集：整站失败 ${_fail:-0} 站（新增数留到 3.12) 统一汇总）"
 
       - name: 2) 详情页扫描
         working-directory: tools
@@ -351,6 +350,64 @@ jobs:
         run: |
           which pdftotext >/dev/null || sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
           python collect_central.py --days 2 || echo "::warning::央企电商采集失败，沿用上次结果"
+
+      # ══ 3.12) 采集段汇总（2026-12-01 §5.132 新增）═══════════════════
+      # 为什么单独一步，而不在第 1 步算完：第 1 步之后还有 3.9a / 3.9b / 3.11
+      #  等步骤在往 raw 里写（3.10b 走 tzxm_approve.py 直写 raw，不打统计行）。
+      #  12-01 实测到「日志明写合计新增 5 条，而 CRAWL_ADDED=0」这个假 0，
+      #  闸门据此判「采集实质失效」——11-30 绿 / 12-01 红两次判断都被它污染。
+      # 汇总口径（两个角度都算，互相印证）：
+      #   ① CRAWL_ADDED  = 各步骤日志里「合计新增 N 条」之和（横向，看来源）
+      #   ② RAW_NET_GROW = raw 池明细条数净增（纵向，看落盘；VOLATILE 已排除）
+      #      ★ 它同时包含「沙箱 14:00 代采推上来的」，所以不能整体等同于 CI 产出，
+      #        告警文案里已按此措辞（§5.129 B 方案原意即「有人捞到东西」）。
+      #  两个数不一致时取较大者（脚本没打统计行时靠②兜底，反之亦然），
+      #  差异写进 notice，方便下次查哪个源没打统计。
+      - name: 3.12) 采集段汇总（新增条数 / raw 净增）
+        if: always()
+        working-directory: tools
+        run: |
+          # ① 横加：日志里的「合计新增 N 条」
+          #   目前只有 collect_v4.py 打这一行（merge_invest_pick.py 也打，但由它调用），
+          #   且只有第 1 步 tee 到 /tmp/crawl.log。这里**不再用 /tmp/crawl_*.log 通配**：
+          #   runner 上若有历史遗留的 crawl_manual.log 之类会被一起算进来（实测过一次，
+          #   5 条被加成 125 条）。要加源就往下面这行显式加文件，不做模糊匹配。
+          _sum=0
+          for f in /tmp/crawl.log; do
+            [ -f "$f" ] || continue
+            _n=$(grep -o '合计新增 [0-9]* 条' "$f" 2>/dev/null | sed 's/[^0-9]//g' | awk '{s+=$1} END{print s+0}')
+            case "$_n" in ''|*[!0-9]*) _n=0;; esac
+            _sum=$(( _sum + _n ))
+          done
+          # ② 纵向：raw 池明细净增（VOLATILE 整盘重写类已在脚本内排除）
+          #   ⚠ 基线缺失时**必须放弃这个数**：第 1 步若在写 RAW_BEFORE 之前就挂了，
+          #     基线默认 0，净增会等于 raw 池总量（1.8 万条），闸门会误判成「大幅推进」。
+          #     宁可退化为只信日志合计，也不能拿一个虚高的数骗过闸门。
+          _before="${RAW_BEFORE:-}"
+          _after=$(python raw_pool_count.py 2>/dev/null || echo 0)
+          case "$_after" in ''|*[!0-9]*) _after=0;; esac
+          if [ -z "$_before" ]; then
+            echo "::warning::未取到采集前基线（RAW_BEFORE 缺失，可能第 1 步提前失败），本轮不采用 raw 净增，只按日志合计判"
+            _before="$_after"      # 令净增恒为 0，不参与「取较大者」
+          fi
+          case "$_before" in ''|*[!0-9]*) _before=0;; esac
+          _fresh=$(( _after - _before ))
+          [ "$_fresh" -lt 0 ] && _fresh=0
+          # 生效值取两者较大者
+          _eff=$_sum
+          [ "$_fresh" -gt "$_eff" ] && _eff=$_fresh
+          echo "raw 池明细：采集前 ${_before} → 采集后 ${_after} ｜ 净增 ${_fresh} 条"
+          echo "各步骤日志合计新增：${_sum} 条"
+          echo "生效新增（取较大者）：${_eff} 条"
+          if [ "$_sum" -ne "$_fresh" ]; then
+            echo "::notice::日志合计($_sum) 与 raw 明细净增($_fresh) 不一致，已取较大者；差异多为某源未打印统计行"
+          fi
+          {
+            echo "SANDBOX_FRESH=${_fresh}"
+            echo "CRAWL_ADDED=${_eff}"
+            echo "RAW_AFTER=${_after}"
+          } >> "$GITHUB_ENV"
+          echo "本轮采集：新增 ${_eff} 条"
 
       # ── 构建段：不允许失败 ────────────────────────────────────────
       # 注意 tools/raw/oversea_extra.json 必须在仓库里（人工补录的巴淡岛等
@@ -707,7 +764,10 @@ jobs:
           # 但也不能简单降成 warning（A 方案）：那样真·采集失效时彻底不报警。
           # B 方案＝加「沙箱代采」豁免，三个条件同时成立才算实质失效：
           #   ① CI 侧整站失败 >= 3 站且新增 0 条（原判据）
-          #   ② 沙箱侧今日也没往 raw 里补进任何新东西（SANDBOX_FRESH=0）
+          #   ② raw 明细今日一条也没变多（SANDBOX_FRESH=0）
+          #      ★ §5.132 起 SANDBOX_FRESH 的实际含义是「raw 池明细净增」，它按顺序
+          #        同时承载沙箱 14:00 代采与 CI 本轮的采集两部分（VOLATILE 整盘重写类已排除）。
+          #        所以「SB=0」读作「今天两边都没让池子变大」，比原先只盯沙箱更准。
           #   ③ 数据日期（dataAsOf）也没往前推（META_NEW=0）
           # 即：两边都没捞到东西、库里还是旧数据 → 这才是真的停了，判红。
           # 任意一方有进展 → 降为 warning，红叉消失但报警能力保留。
@@ -717,9 +777,9 @@ jobs:
           case "$MN" in ''|*[!0-9]*) MN=0;; esac
           if [ "$F" -ge 3 ] && [ "$A" -eq 0 ]; then
             if [ "$SB" -ge 1 ] || [ "$MN" -ge 1 ]; then
-              echo "::warning::CI 侧 $F 站拒访（源站封 GHA IP），但沙箱今日代采 ${SB} 条 / 库内新增 ${MN} 条，数据有推进，不判失效"
+              echo "::warning::CI 侧 $F 站拒访（源站封 GHA IP），但 raw 明细净增 ${SB} 条 / 库内新增 ${MN} 条（含沙箱代采），数据有推进，不判失效"
             else
-              echo "::error::采集实质失效：CI 侧 $F 站失败且新增 0 条，沙箱今日也未补采，库内无新增（两边都空）"
+              echo "::error::采集实质失效：CI 侧 $F 站失败且新增 0 条，raw 明细今日零净增（沙箱也未补采），库内无新增（两边都空）"
               echo "HEALTH_FAILED=1" >> "$GITHUB_ENV"
             fi
           elif [ "$F" -ge 3 ]; then
@@ -729,9 +789,9 @@ jobs:
           # 把结论写成一行摘要，交给下一步「8) 收工通知」直接引用，
           # 免得邮件脚本再解析一遍日志（解析口径一分叉就会说两种话）。
           if [ "$F" -ge 3 ] && [ "$A" -eq 0 ] && [ "$SB" -ge 1 ]; then
-            echo "HEALTH_NOTE=✅ CI 侧 $F 站拒访（封 GHA IP），已由沙箱代采 ${SB} 条补齐" >> "$GITHUB_ENV"
+            echo "HEALTH_NOTE=✅ CI 侧 $F 站拒访（封 GHA IP），raw 明细净增 ${SB} 条（含沙箱代采）已补齐" >> "$GITHUB_ENV"
           elif [ "$F" -ge 3 ] && [ "$A" -eq 0 ]; then
-            echo "HEALTH_NOTE=⚠ $F 站对 CI 出口 IP 拒访（源站封 GHA IP，沙箱侧已代采，见底稿 §5.90）" >> "$GITHUB_ENV"
+            echo "HEALTH_NOTE=⚠ $F 站对 CI 出口 IP 拒访（源站封 GHA IP，见底稿 §5.90；今日 raw 明细零净增）" >> "$GITHUB_ENV"
           elif [ "$F" -ge 3 ]; then
             echo "HEALTH_NOTE=⚠ $F 站整站失败，但仍有 $A 条新增" >> "$GITHUB_ENV"
           elif [ "$A" -eq 0 ]; then
