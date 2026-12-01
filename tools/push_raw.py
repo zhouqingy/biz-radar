@@ -108,18 +108,30 @@ def main(argv):
 
     def _remote_items(remote, tok):
         """取远端文件条数。用 raw.githubusercontent（不走 API 限流、无 1MB 限制）。
-        取不到返回 -1。调用方见到 -1 必须**跳过不推**（fail-closed），不能放行。"""
-        try:
-            import urllib.request
-            url = 'https://raw.githubusercontent.com/%s/%s/main/%s' % (g.OWNER, g.REPO, remote)
-            req = urllib.request.Request(url, headers={'User-Agent': 'bizradar-push'})
-            raw = urllib.request.urlopen(req, timeout=25).read().decode('utf-8', 'ignore')
-            s = raw.strip()
-            if s.startswith('window.'):
-                s = s[s.index('=') + 1:].strip().rstrip(';')
-            return _count_of(json.loads(s))
-        except Exception:
-            return -1
+        取不到返回 -1。调用方见到 -1 必须**跳过不推**（fail-closed），不能放行。
+
+        ★ 2026-12-01 §5.142：这条链路是**随机抖动**，不是「慢」★
+          实测同一进程内连下 invest_zj 两次：第 1 次 319.8 秒超时、第 2 次 41.8 秒成功。
+          同一天 invest_zj 还出现过 244 秒超时、45.9 秒成功。
+          所以**加长单次超时没用，重试才有效**：3 次 × 90 秒，命中一次就够。
+          原来只试一次且 25 秒超时，把「本该放行」的 zhejiang（本地 1216 > 远端 1199）
+          误判成「取不到」跳过——防护对了，但把正常的推送也一起挡住了。"""
+        import urllib.request
+        import time
+        url = 'https://raw.githubusercontent.com/%s/%s/main/%s' % (g.OWNER, g.REPO, remote)
+        for i in range(3):
+            try:
+                req = urllib.request.Request(url, headers={'User-Agent': 'bizradar-push'})
+                raw = urllib.request.urlopen(req, timeout=90).read().decode('utf-8', 'ignore')
+                s = raw.strip()
+                if s.startswith('window.'):
+                    s = s[s.index('=') + 1:].strip().rstrip(';')
+                return _count_of(json.loads(s))
+            except Exception as e:
+                print('     · 第 %d/3 次取远端条数失败：%s' % (i + 1, repr(e)[:60]))
+                if i < 2:
+                    time.sleep(2)
+        return -1
 
     # 取远端每个文件的 blob sha。
     # ⚠ 不要用 /git/trees?recursive=1：本仓库 raw/ 下有上百个大文件（含缓存、验证码图），
@@ -186,11 +198,13 @@ def main(argv):
         if rsz and lsz < rsz * 0.95:
             skipped.append((name, '本地体积明显小于远端，判为陈旧', lsz, rsz))
             continue
+        # 体积相近（0.95~∞）才真数条数：这一步要下载远端文件，实测 45~130 秒，
+        # 所以前面的体积判据先把明显更小的挡掉，别把时间浪费在必跳的文件上。
         ln = _items(local)
         rn = _remote_items(remote, tok)
         if rn < 0:
-            # 下载失败拿不到远端条数：若体积没变小（上面已排除），放行风险低；
-            # 但为守住「绝不覆盖」这条底线，仍按 fail-closed 跳过，让 CI 那一轮去采。
+            # 下载失败拿不到远端条数：无法判断谁新谁旧 → fail-closed 跳过。
+            # 宁可少推一天（CI 那一轮还会采），也不能再冲掉一次数据。
             skipped.append((name, '取不到远端条数，为防覆盖已跳过', ln, -1))
             continue
         if ln >= 0 and rn > 0 and ln < rn:
