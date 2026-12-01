@@ -8,11 +8,11 @@
  "rawNet": 2,
  "sandboxFresh": 0,
  "metaNew": 0,
- "metaAsOf": "unknown",
+ "metaAsOf": "2026-12-01",
  "verdict": "ok",
- "note": "正常：CI 新增 2 条",
- "lastSandbox": "",
- "daysSinceSandbox": "",
+ "note": "正常：CI 新增 2 条（run 46657339075 实测；日志合计 0、raw 净增 2，取较大者）",
+ "lastSandbox": "2026-11-24",
+ "daysSinceSandbox": 7,
  "hist": [
   {
    "d": "2026-12-01",
@@ -20,5 +20,6 @@
    "sb": 0,
    "v": "ok"
   }
- ]
+ ],
+ "_seeded": "lastSandbox=2026-11-24 系人工按仓库提交 fbc9a9a5 回填（沙箱最后一条真实采集推送），非脚本观测值"
 }

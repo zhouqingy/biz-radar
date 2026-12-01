@@ -50,11 +50,35 @@ KEEP = 14
 
 
 def _int(name, default=0):
-    v = os.environ.get(name, '')
+    v = _env(name)
     try:
         return int(str(v).strip())
     except Exception:
         return default
+
+
+def _env(name, default=''):
+    """取环境变量；取不到就回落到 $GITHUB_ENV 文件里找。
+
+    ★ 为什么需要这一步（2026-12-01 踩到）：同一步里前面那个 heredoc 用
+      `python - <<PY >> "$GITHUB_ENV"` 把 META_* 写进了 GITHUB_ENV **文件**，
+      但这些变量要等**下一步**才会被注入到环境里。本脚本和它在同一个 step、
+      同一个 shell 里跑，所以 os.environ 里根本没有 META_ASOF（实测拿到 unknown）。
+      直接读那个文件即可，不必等到下一步。
+    """
+    v = os.environ.get(name)
+    if v not in (None, ''):
+        return v
+    p = os.environ.get('GITHUB_ENV')
+    if p and os.path.isfile(p):
+        try:
+            for ln in open(p, encoding='utf-8', errors='ignore'):
+                ln = ln.strip()
+                if ln.startswith(name + '='):
+                    return ln.split('=', 1)[1]
+        except Exception:
+            pass
+    return default
 
 
 def main():
@@ -64,7 +88,7 @@ def main():
     raw_after = _int('RAW_AFTER')
     raw_net = _int('SANDBOX_FRESH')      # §5.132：实为 raw 明细净增（含沙箱+CI）
     meta_new = _int('META_NEW')
-    meta_asof = os.environ.get('META_ASOF', '') or 'unknown'
+    meta_asof = _env('META_ASOF') or 'unknown'
 
     # 沙箱贡献的估算：净增超出 CI 自身日志合计的部分。
     # ⚠ 这是**估算不是精确值**：CI 自己采到的条数也可能没进 raw 明细（被清洗掉），
@@ -136,6 +160,10 @@ def main():
         'daysSinceSandbox': days_since,
         'hist': hist,
     }
+    # 人工种入的基线说明要保留：否则跑过一天就丢了，日后看文件会误以为
+    # lastSandbox=2026-11-24 是脚本自己观测到的（其实是从仓库提交记录回填的）。
+    if old.get('_seeded'):
+        data['_seeded'] = old['_seeded']
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print('[采集台账] %s · %s' % (today, note))
