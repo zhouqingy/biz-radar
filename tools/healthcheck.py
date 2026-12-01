@@ -281,6 +281,23 @@ def main():
         else '库内无高频新产业链词，现有 20 品种覆盖足够',
         'info')
 
+    # ---------- 采集台账（§5.133）：沙箱到底有没有在干活 ----------
+    # 读 CI 每天写的 raw/crawl_health.json。它把「CI 采到多少 / 沙箱补了多少 /
+    # 库内新增多少」三个数分开记，解决「触发 ≠ 执行」看不出来的问题
+    # （12-01 查实：任务 ACTIVE、last_run_at 天天更新，但沙箱已经 7 天没推过东西）。
+    # 文件不存在（首次或脚本没接上）时给一句明确的「无台账」，不留空。
+    crawl_health = {}
+    # 路径基准是 TOOLS 不是 BR：仓库里工具在 tools/、raw 在 tools/raw/（同一层），
+    #   而 BR 指向站点目录（data*.js 那边）。用 BR 拼会永远找不到文件，
+    #   而且不报错——只会静默显示「尚无台账」，比报错更难查。
+    _chp = os.path.join(TOOLS, 'raw', 'crawl_health.json')
+    if os.path.isfile(_chp):
+        try:
+            crawl_health = json.load(open(_chp, encoding='utf-8'))
+        except Exception as e:
+            crawl_health = {'_error': str(e)[:80]}
+    R['crawl_health'] = crawl_health
+
     # ---------- 其他数据文件规模 ----------
     others = {}
     for f, key in [('data.plan.js', None), ('data.news.js', None), ('data.siku.js', None),
@@ -393,7 +410,61 @@ ul{margin:6px 0 6px 18px;padding:0}.error{color:#c0392b}.warn{color:#a8620a}
                        (html.escape(x['name']), html.escape(x['detail']))
                        for x in R['issues']) or '<li>无</li>'
 
+    # ---------- 采集健康（§5.133）：谁在今天真的捞到东西，一眼可见 ----------
+    _ch = R.get('crawl_health') or {}
+    if _ch.get('_error'):
+        ch_html = ('<li>台账读取失败：%s</li>' % html.escape(_ch['_error']))
+    elif not _ch:
+        ch_html = ('<li>尚无采集台账（<code>tools/raw/crawl_health.json</code> 未生成）。'
+                   '下一轮每日更新起，这里会写明「CI 采到多少 / 沙箱补了多少 / 库内新增多少」。</li>')
+    else:
+        _v = _ch.get('verdict') or 'ok'
+        # 用 CSS 圆点而不是 emoji：页面没引 emoji 字体，✅/❌ 在部分环境会渲染成方框
+        # （本地截图实测过一次），一个「□ 采集停了」比没有图标更让人困惑。
+        _badge = {'ok': ('●', '#1a7f37', '正常'),
+                  'ci_blocked': ('▲', '#9a6700', 'CI 被拒·沙箱补上'),
+                  'stalled': ('■', '#cf222e', '采集停了')}.get(_v, ('·', '#666', _v))
+        _ci = _ch.get('ci') or {}
+        _ds = _ch.get('daysSinceSandbox')
+        _ds_txt = ('沙箱最后推送 <b>%s</b>（%s 天前）' % (html.escape(str(_ch.get('lastSandbox'))), _ds)
+                   if _ch.get('lastSandbox') and _ds not in ('', None)
+                   else '沙箱推送记录：<b>无</b>')
+        # 沙箱连续多天没动静，单独给一句人话提醒——这正是 12-01 那次「一直说更新失败」
+        # 背后真正没人注意的事：任务状态 ACTIVE，但连续 7 天一条没推。
+        _warn = ''
+        try:
+            if int(_ds) >= 3:
+                _warn = ('<li style="color:#cf222e"><b>沙箱已连续 %s 天没有真实推送</b>：'
+                         '任务面板显示 ACTIVE、每天准点触发，但仓库里没有任何采集提交。'
+                         '「触发」不等于「执行」，需要检查任务执行是否被截断或空跑。</li>'
+                         % _ds)
+        except Exception:
+            _warn = ''
+        _hist = _ch.get('hist') or []
+        _hn = [h for h in _hist if isinstance(h, dict)][-7:]
+        _spark = ''
+        if _hn:
+            _cell = []
+            for _h in _hn:
+                _c = int(_h.get('ci') or 0)
+                _s = int(_h.get('sb') or 0)
+                _mark = 'ok' if (_c + _s) > 0 else 'none'
+                _cell.append('%s <b>%d</b>+%d' % (html.escape(str(_h.get('d', ''))[-5:]), _c, _s))
+            _spark = ('<li>近 %d 天（CI 新增 + 沙箱补采）：%s</li>'
+                      % (len(_hn), '｜'.join(_cell)))
+        ch_html = (
+            '<li><span style="color:%s;font-weight:700">%s %s</span> · %s</li>'
+            '<li>本轮明细：CI 新增 <b>%s</b> 条（整站失败 %s 站）· 沙箱补采 <b>%s</b> 条 · '
+            '库内新增 <b>%s</b> 条 · 数据日期 %s</li>'
+            '<li>%s</li>%s%s'
+            % (_badge[1], _badge[0], html.escape(_badge[2]), html.escape(str(_ch.get('note') or '')),
+               _ci.get('added', '—'), _ci.get('failed', '—'), _ch.get('sandboxFresh', '—'),
+               _ch.get('metaNew', '—'), html.escape(str(_ch.get('metaAsOf') or '—')),
+               _ds_txt, _warn, _spark))
+
     snap = f"""<div class="rulebox" style="margin-top:12px">
+  <h4>采集健康 · 今天谁真的捞到了东西（{_ch.get('date') or '—'}）</h4>
+  <ul>{ch_html}</ul>
   <h4>数据血缘 · 这些数字从哪来</h4>
   <ul>
     <li><b>采集 → 过滤 → 入库</b>：原始公告 <b>{corem.get('rawTotal')}</b> 条 → <code>semantic_drop()</code> 判删 <b>{corem.get('dropped')}</b> 条 → <b>①投放 / 商机库 {n}</b> 条（列式三块 {nblocks}）。数字由本脚本实时读 <code>data.core.js · meta</code> 与三块 <code>n</code>，不是手填。</li>

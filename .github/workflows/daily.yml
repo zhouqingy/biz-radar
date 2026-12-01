@@ -609,6 +609,11 @@ jobs:
               print('PLAN_N=0')
           PY
           python tools/check_meta.py
+          # ── 采集台账（§5.133）：把「今天谁真的捞到东西」写成小 JSON ──────
+          # 放在这里而不是第 7 步：① META_NEW 刚导出，三个判据都齐了；
+          #   ② 必须在 6) 提交推送**之前**写完，否则台账进不了仓库，页面读不到。
+          # 台账本身不改任何业务数据，只是记录观测值（条数/站数/结论）。
+          python tools/write_crawl_health.py || echo "::warning::采集台账写入失败（不影响数据发布）"
 
       # ══════════════════════════════════════════════════════════════
       # 5.5) 口径一致性闸门（2026-11-08 新增 · 止血用）
@@ -689,6 +694,7 @@ jobs:
                   'tools/raw/weekly' 'tools/raw/early' \
                   'tools/raw/bjx_news.json' 'tools/raw/invest_zj.json' \
                   'tools/raw/invest_js.json' 'tools/raw/invest_pick.json' \
+                  'tools/raw/crawl_health.json' \
                   ':!tools/raw/weekly/_audit' ':!tools/raw/early/_off' ':!*.bak_amt' \
                   ':!tools/*.py'
 
