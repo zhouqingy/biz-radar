@@ -1,22 +1,28 @@
 {
- "date": "2026-12-01",
+ "date": "2026-12-03",
  "ci": {
-  "added": 2,
+  "added": 239,
   "failed": 3,
-  "rawAfter": 11529
+  "rawAfter": 11800
  },
- "rawNet": 2,
+ "rawNet": 239,
  "sandboxFresh": 0,
  "metaNew": 0,
- "metaAsOf": "2026-12-01",
+ "metaAsOf": "2026-12-02",
  "verdict": "ok",
- "note": "正常：CI 新增 2 条（run 46657339075 实测；日志合计 0、raw 净增 2，取较大者）",
+ "note": "正常：CI 新增 239 条",
  "lastSandbox": "2026-11-24",
- "daysSinceSandbox": 7,
+ "daysSinceSandbox": 9,
  "hist": [
   {
    "d": "2026-12-01",
    "ci": 2,
+   "sb": 0,
+   "v": "ok"
+  },
+  {
+   "d": "2026-12-03",
+   "ci": 239,
    "sb": 0,
    "v": "ok"
   }
