@@ -1,12 +1,27 @@
 {
- "updated": "2026-12-03 03:13",
- "n": 137,
+ "updated": "2026-12-03 22:33",
+ "n": 143,
  "classifier": "94a59cef",
  "leadQc": {
   "leads": 27,
-  "ratio": 0.197
+  "ratio": 0.188
  },
  "items": [
+  {
+   "title": "也门胡塞武装发表声明称，他们袭击了沙特阿拉伯的沙奇克发电站。",
+   "url": "https://finance.sina.com.cn/7x24/?id=5257681&zhibo_id=152",
+   "summary": "也门胡塞武装发表声明称，他们袭击了沙特阿拉伯的沙奇克发电站。",
+   "date": "2026-12-04",
+   "datetime": "2026-12-04 00:00",
+   "src": "新浪财经7x24",
+   "kw": "auto:新浪财经7x24",
+   "sc": 6,
+   "tier": "A",
+   "tierwhy": "业务层级=selfplant（备案口径未覆盖）",
+   "sem": "KEEP",
+   "semwhy": "未命中已启用的过滤规则",
+   "chan": "auto"
+  },
   {
    "title": "中机建设签约哈萨克斯坦阿斯塔纳能源生态园EPC项目",
    "url": "https://news.goalfore.cn/latest/detail/110006.html",
@@ -38,6 +53,36 @@
    "chan": "watchlist"
   },
   {
+   "title": "SMM周度国内再生阳极板企业开工率34.64%",
+   "url": "https://news.smm.cn/live/detail/3OD5GCTO3OFYQP5JPETADYFJD7MGIGQBAIYFTTI",
+   "summary": "【SMM阳极铜市场】因再生阳极板企业，11.27-12.3日SMM周度国内再生阳极板企业开工率环比下降4.92个百分点录得34.64%，降至低位。 预计下周环比下降3.31个百分点至31.33%。",
+   "date": "2026-12-03",
+   "datetime": "2026-12-03 00:00",
+   "src": "SMM上海有色网",
+   "kw": "autoE:SMM上海有色网",
+   "sc": 4,
+   "tier": "E",
+   "tierwhy": "企业动向：开工（铜）",
+   "sem": "KEEP",
+   "semwhy": "E档（企业海外动向，主档未过）",
+   "chan": "autoE"
+  },
+  {
+   "title": "SMM预计12月阳极铜企业整体开工率下降",
+   "url": "https://news.smm.cn/live/detail/D2VRDNJHWVQILAOKKTEEHELBFXJSZLZVA2WAICA",
+   "summary": "【SMM阳极铜快讯】SMM预计2026年12月中国阳极铜企业整体开工率将环比下降1.89个百分点至35.67%，其中原生阳极铜企业开工率预计环比回落0.70个百分点至62.12%； 再生阳极铜企业预计开工率环比下降2.36个百分点至24.87%，仍处于低位。",
+   "date": "2026-12-03",
+   "datetime": "2026-12-03 00:00",
+   "src": "SMM上海有色网",
+   "kw": "autoE:SMM上海有色网",
+   "sc": 4,
+   "tier": "E",
+   "tierwhy": "企业动向：开工（铜）",
+   "sem": "KEEP",
+   "semwhy": "E档（企业海外动向，主档未过）",
+   "chan": "autoE"
+  },
+  {
    "title": "斗山能源获韩国高阳—昌陵联合循环电站EPC合同",
    "url": "https://news.goalfore.cn/latest/detail/110019.html",
    "summary": "斗山能源11月30日宣布，已与韩国南方电力公司（KOSPO）签署高阳—昌陵联合循环电站建设合同，合同金额约5400亿韩元，以交钥匙EPC模式总承包。 合同由斗山与联营体伙伴SNT共同中标，金额约5400亿韩元，斗山以交钥匙EPC模式总承包。",
@@ -48,6 +93,51 @@
    "sc": 6,
    "tier": "A",
    "tierwhy": "业务层级=selfplant（备案口径未覆盖）",
+   "sem": "KEEP",
+   "semwhy": "未命中已启用的过滤规则",
+   "chan": "auto"
+  },
+  {
+   "title": "纳米比亚40兆瓦生物质电站投资26亿纳元建设 法国德国等提供资金支持",
+   "url": "https://news.goalfore.cn/latest/detail/110306.html",
+   "summary": "每年消耗25万吨灌木，投资约26亿纳元，创造数百个就业岗位。 该项目位于纳米比亚楚梅布附近，由纳米比亚国家电力公司负责开发，装机容量为40兆瓦，总投资约26亿纳元。 奥奇科托生物质发电站建成后，预计每年将利用约25万吨过度生长的灌木作为发电燃料。",
+   "date": "2026-12-03",
+   "datetime": "2026-12-03 00:00",
+   "src": "国复咨询",
+   "kw": "auto:国复咨询",
+   "sc": 6,
+   "tier": "A",
+   "tierwhy": "业务层级=selfplant（备案口径未覆盖）",
+   "sem": "KEEP",
+   "semwhy": "未命中已启用的过滤规则",
+   "chan": "auto"
+  },
+  {
+   "title": "寒锐钴业印尼2万吨高冰镍项目首船启运 总投资2.43亿美元",
+   "url": "https://news.goalfore.cn/latest/detail/110286.html",
+   "summary": "11月24日，印尼寒锐镍业首船高冰镍，从中苏拉威西省华宝工业园万吨码头启运出海。 项目落在中苏拉威西省莫罗瓦利县的振石印尼华宝工业园，总投资24320.69万美元（约2.43亿美元）。 华宝工业园紧邻海岸，规划多个5到10万吨级码头，水电配套成熟，也方便后续放量出货。",
+   "date": "2026-12-03",
+   "datetime": "2026-12-03 00:00",
+   "src": "国复咨询",
+   "kw": "auto:国复咨询",
+   "sc": 6,
+   "tier": "A",
+   "tierwhy": "客户行业建厂：镍/钴",
+   "sem": "KEEP",
+   "semwhy": "未命中已启用的过滤规则",
+   "chan": "auto"
+  },
+  {
+   "title": "泰达股份5.95亿元收购四家固废公司100%股权 垃圾焚烧日处理能力增至20110吨",
+   "url": "https://news.goalfore.cn/latest/detail/110323.html",
+   "summary": "四家公司运营五个生活垃圾焚烧发电项目，分布于河北、贵州、山东、河南，总投资约20.61亿元，总装机67.5MW、日处理3500吨。 2025年，五个项目垃圾入厂总量117.46万吨，上网电量3.29亿度。",
+   "date": "2026-12-03",
+   "datetime": "2026-12-03 00:00",
+   "src": "国复咨询",
+   "kw": "auto:国复咨询",
+   "sc": 8,
+   "tier": "S",
+   "tierwhy": "工程含：垃圾焚烧/焚烧发电/固废",
    "sem": "KEEP",
    "semwhy": "未命中已启用的过滤规则",
    "chan": "auto"

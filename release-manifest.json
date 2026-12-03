@@ -9,48 +9,48 @@
       "sha256": "8e3710f077697b22fe845b9b148ac9760bb4051b441703811c4d8549eaa8a632"
     },
     "data.changes.js": {
-      "bytes": 43276,
-      "sha256": "8720c0623dcf561efb2945b4573e2c59257ba5cdb107a161af1ef7f86f279790"
+      "bytes": 38192,
+      "sha256": "7fc6ff8023ec6883711d12cb04ea86c06c4347395aee7b392741fd48b7f28c86"
     },
     "data.chunk-lead.js": {
-      "bytes": 266656,
-      "sha256": "3a2ff6831ce1b55a24ad5672cc5068e4abadf7568cc9a7c4528c4cf304d15b48"
+      "bytes": 265943,
+      "sha256": "0808f9a5124540b3532cee88e2062932e862de77f2a54226c39c69ac8b2ac287"
     },
     "data.chunk-rest.js": {
-      "bytes": 240784,
-      "sha256": "4878b6dc6d98dcebe79667b29780d58255cc1e6d1043011c33974ab2be3ccc38"
+      "bytes": 246210,
+      "sha256": "9f20a2dbe404fc1cec54bf44ccb7ba2a3c2fa05d14e7387ebeeb81ee8d50861e"
     },
     "data.core.js": {
-      "bytes": 17757,
-      "sha256": "cb780abdcc7783dbc4ec7d3dfb5ec8c9b696f622f4b6a5162d2b58600dd3d716"
+      "bytes": 17758,
+      "sha256": "65eabbab577792aa7ec9e580b48585d37c1e001b9854a575a5002dd67c20d949"
     },
     "data.entprobe.js": {
       "bytes": 1013545,
       "sha256": "8ee0b1ff9fb4d99e6c619f74f48606e540acca1831dbf28caded09cd2188b42a"
     },
     "data.graph.js": {
-      "bytes": 330716,
-      "sha256": "147ddf007ccaa8363ac5c839c66bdba954c828ca9a607c0e0502e1eb4567b094"
+      "bytes": 330728,
+      "sha256": "dea05f120c69ca38de11151f2722d71f596a90b459907c8fe5f0a5dc1a14df21"
     },
     "data.items.js": {
       "bytes": 29006,
-      "sha256": "75f2bdc5603cb7e2c1f7ba8f197bf837009c8be0e9ea05e0559a5f871a7eb993"
+      "sha256": "8a2556a31f013bcb076444b3d9a995ad666174424afe650fdaee3667326c8f00"
     },
     "data.js": {
-      "bytes": 2319160,
-      "sha256": "7dec1a6ff54b8acb384758a96b4ed791c13294712fb80e724a03fa88001480a6"
+      "bytes": 2330210,
+      "sha256": "4b300aa032de31a06f50979a013d73a86bed5480ef21040d6b863221f50c8d31"
     },
     "data.metalhist.js": {
       "bytes": 361634,
       "sha256": "956588133483b65e4f27470791fa6016009f2d9a1823e4975f58bf51ae0b79d6"
     },
     "data.news.js": {
-      "bytes": 517377,
-      "sha256": "82ad2e2566965f06951d26e74da3720db08810c1689cc45689803a5905b73548"
+      "bytes": 521572,
+      "sha256": "00fafcbdf7bd1d8dae2bf74c3f870ca2dab2fd2cebdc0903e62e661c7660d5ca"
     },
     "data.org.js": {
-      "bytes": 820499,
-      "sha256": "f9ea51c75b54eaabe4db5033c08132243ea4df63a10dcd77f4ef073f45757474"
+      "bytes": 820523,
+      "sha256": "b6deef6bf277d66d3aa696ede87b778491d4b7aa672b5feb0666498cc9699b7d"
     },
     "data.ovprofile.js": {
       "bytes": 57920,
@@ -74,13 +74,13 @@
     },
     "index.html": {
       "bytes": 866720,
-      "sha256": "aea36f9ce32d5d3292191c80b6b9db7c95ddb87c203185c38241bcd3cda88074"
+      "sha256": "904e6b04209f3be162df4d0306c656823172283057cc7c65467929ff980918bf"
     }
   },
   "modules": {
     "changes": {
       "asOf": "2026-12-03",
-      "libTotal": 733
+      "libTotal": 742
     },
     "digest": {
       "count": 22,
@@ -88,7 +88,7 @@
     },
     "health": {
       "errors": 0,
-      "generated": "2026-12-03 03:26",
+      "generated": "2026-12-03 22:46",
       "warnings": 2
     },
     "items": {
@@ -102,13 +102,13 @@
           "file": "data.chunk-lead.js"
         },
         {
-          "count": 327,
+          "count": 336,
           "file": "data.chunk-rest.js"
         }
       ],
       "dataAsOf": "2026-12-03",
       "latestItemDate": "2026-12-03",
-      "total": 733
+      "total": 742
     },
     "metals": {
       "count": 20,
@@ -119,11 +119,11 @@
       "historyGenerated": "2026-12-03",
       "historyLatest": "2026-12-03",
       "historyStale": {},
-      "updated": "2026-12-03"
+      "updated": "2026-12-04"
     },
     "overseaFlash": {
-      "count": 137,
-      "latestDate": "2026-12-03",
+      "count": 143,
+      "latestDate": "2026-12-04",
       "leads": 27,
       "leadsLatest": "2026-12-02"
     },
@@ -134,12 +134,12 @@
   },
   "run": {
     "attempt": "1",
-    "baseSha": "9e78fb8f45e597889e79e57580cedfa39ca5fd13",
-    "builtAt": "2026-12-03T09:57:13+00:00",
-    "id": "47080981006",
-    "scope": "metals",
-    "sourceHealth": "spot=success,history=success",
-    "workflow": "金属行情刷新（交易日）"
+    "baseSha": "1f034660afbc25bba67679b5fea06d3fedaca4cd",
+    "builtAt": "2026-12-03T22:46:47+00:00",
+    "id": "47214378159",
+    "scope": "daily",
+    "sourceHealth": "",
+    "workflow": "商机雷达每日更新"
   },
   "schema": 1
 }
