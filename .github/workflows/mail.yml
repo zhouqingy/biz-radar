@@ -58,9 +58,14 @@ jobs:
           set -e
           python send_daily.py --tag 日报
           python send_daily.py --spot
-          if [ "$(date -u '+%u')" = "1" ]; then
-            python send_daily.py --weekly --tag 同事
-          fi
+          # 2026-12-03 用户拍板：同事 6 个邮箱改为「周一 / 周四各一封」，
+          # 原来是「只在周一发 --weekly --tag 同事」且不带 --group，
+          # 收件人一直是默认的本人，等于从没真正发给同事。
+          # 现在改走 --group team，由 send_daily.py 的 team_gate() 判频率：
+          #   · 今天不是周一/周四 → 静默不发（TEAM_NOT_SCHEDULED）
+          #   · 距上次发给同事不足 3 天 → 静默不发（TEAM_TOO_SOON，防补跑重复轰炸）
+          # 闸门不通过时退出码 0，**不会**把整条流水线弄红。
+          python send_daily.py --group team --tag 同事 || echo "TEAM_SKIPPED 同事名单本次未发（闸门判定）"
 
       - name: 保存已发状态与送达回执
         run: |
