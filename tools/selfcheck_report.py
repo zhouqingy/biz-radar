@@ -194,9 +194,9 @@ th{{color:var(--tx3);font-weight:500}}td.t{{max-width:520px}}
 <h2>一 · 数据从哪来（血统）</h2>
 <div class="box">
   <div class="row"><span class="k">分片</span><span class="v" style="width:auto">{' · '.join(f'{ {"items":"首屏","chunk-lead":"线索片","chunk-rest":"其余"} .get(k,k)} {v}' for k, v in by_src.items())}</span></div>
-  <div class="row"><span class="k">业务分层</span><span class="v" style="width:auto">{json.dumps(dict(by_g), ensure_ascii=False)}</span></div>
-  <div class="row"><span class="k">地区</span><span class="v" style="width:auto">{json.dumps(dict(by_rg.most_common(10)), ensure_ascii=False)}</span></div>
-  <div class="row"><span class="k">承包模式</span><span class="v" style="width:auto">{json.dumps(dict(by_mode.most_common(10)), ensure_ascii=False)}</span></div>
+  <div class="row"><span class="k">业务分层</span><span class="v" style="width:auto">{' · '.join(f'{k} {v}' for k, v in sorted(by_g.items()))}</span></div>
+  <div class="row"><span class="k">地区</span><span class="v" style="width:auto">{' · '.join(f'{k} {v}' for k, v in by_rg.most_common(10))}</span></div>
+  <div class="row"><span class="k">承包模式</span><span class="v" style="width:auto">{' · '.join(f'{k} {v}' for k, v in by_mode.most_common(8))}</span></div>
   <div class="note">抓取平台 Top（按条数）：</div>
   {bar(R["by_p"], total, '#0ea5e9')}
   <div class="note">口径：标题 → <code>semantic_drop()</code> 硬过滤 → <code>judge()</code> 判可投与分层 →
