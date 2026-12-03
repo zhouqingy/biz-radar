@@ -58,8 +58,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: 脚本自检（文件在就该有，不在就立刻说清楚，别只报 exit 127）
+        run: |
+          set -e
+          for f in biz-radar-tools/watchdog_check.sh biz-radar-tools/watchdog_gate.py; do
+            if [ ! -f "$f" ]; then
+              echo "::error::缺少 $f（当前工作目录 $(pwd)）"
+              ls -1 biz-radar-tools/ | head -20 || true
+              exit 1
+            fi
+            echo "OK 存在：$f"
+          done
+          bash -n biz-radar-tools/watchdog_check.sh
+          python3 --version
+
       - name: 检查今天 daily 是否已成功，没有就补触发
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-        run: bash tools/watchdog_check.sh
+        run: bash biz-radar-tools/watchdog_check.sh
