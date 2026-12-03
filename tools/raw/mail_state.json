@@ -43,5 +43,24 @@
   "spot": {
     "湖南安装签约哈萨克斯坦阿拉木图固废处置发电": "2026-11-26"
   },
-  "updated": "2026-12-03T03:27:43"
+  "team": {
+    "at": "2026-12-03T22:48:03",
+    "count": 6,
+    "date": "2026-12-03",
+    "messageIds": [
+      "<1aa7bc9b06494efe9ffbd0982d2605d1@biz-radar.local>",
+      "<d542e716b8fa4686b7f0c41b6a94c613@biz-radar.local>",
+      "<e918c234e38f4cfd83cebe2e580ff17b@biz-radar.local>",
+      "<499388c24ccb415c87a63cac2d1e06cd@biz-radar.local>",
+      "<748eaacc943648029400df617bf405fa@biz-radar.local>",
+      "<340fa24a8f2940c38d885ab285561d6c@biz-radar.local>"
+    ]
+  },
+  "updated": "2026-12-03T22:48:03",
+  "weekly": {
+    "asOf": "2026-12-03",
+    "at": "2026-12-03T22:48:03",
+    "date": "2026-12-03",
+    "messageId": "<1aa7bc9b06494efe9ffbd0982d2605d1@biz-radar.local>"
+  }
 }
