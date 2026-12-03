@@ -1336,7 +1336,7 @@ else:
         _latest_weekly, _asof_from = max(_dates), 'raw/weekly|early(文件名)'
     else:
         _latest_weekly, _asof_from = _build_day, '构建日(兜底)'
-print('dataAsOf=%s  来源=%s' % (_latest_weekly, _asof_from))
+print('dataAsOf(D口径，仅供参考)=%s  来源=%s；最终写入以 brief（入库）口径为准' % (_latest_weekly, _asof_from))
 
 # 行业动态先算出来，供「重点客户打通」复用（2026-10-20）
 # §5.73（2026-11-20）：兜底解码 HTML 实体——实测「中国中铁&amp;中国大唐」带 &amp; 上页面。
@@ -1707,8 +1707,15 @@ data = {
         # 页面展示用：真实构建时刻。用户判断“今天有没有更新”只看这个。
         'updated': _build_day,
         'at': time.strftime('%H:%M'),
-        # 溯源用：源文件（weekly/early）里的最新日期，可能早于构建日
-        'dataAsOf': _latest_weekly,
+        # 溯源用：**库内**最新公告日期（不是构建日，也不是 merged 中间产物）
+        # ⚠ 2026-12-03 修：原来写 _latest_weekly，它来自 D（merged.json，含被过滤掉的
+        #   条目）。于是出现 dataAsOf=12-02 而库里最新公告=12-01 的矛盾 ——
+        #   邮件端 mail_data.py:77 有一致性校验，直接抛 ValueError 整封邮件发不出去
+        #   （12-02 就是这么没发的）。本文件 1712 行注释早就写过「这些必须按 brief 口径，
+        #   不能用 D」，total/new 都改了，唯独这一项漏改。
+        #   现在与 total/new 同口径：取 brief（过完业务规则、真正入库）里的最大公告日期；
+        #   brief 为空时回落到原来的 _latest_weekly，不至于变成空串。
+        'dataAsOf': _max_day(brief) or _latest_weekly,
         'total': len(brief),          # 入库项目（过完业务规则，纯噪声不进）
         'rawTotal': len(D),           # 原始抓取公告数（过滤前）
         'dropped': _nDrop[0],         # 判为纯噪声剔除的条数
