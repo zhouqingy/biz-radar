@@ -22,16 +22,25 @@ echo "检查日期（北京）：$TODAY"
 
 API="https://api.github.com/repos/$REPO"
 
-RUNS=$(curl -sS --max-time 30 \
+RUNS_FILE=$(mktemp)
+trap 'rm -f "$RUNS_FILE"' EXIT
+
+# ⚠ 不要把 JSON 塞进环境变量传给 python：
+#   20 条运行的完整 JSON（每条带几十个 *_url 字段）有几十 KB，
+#   2026-12-03 实测直接把 runner 撑到 "Argument list too long"，
+#   VERDICT 变空 → 走到兜底分支 exit 1。改用临时文件传参。
+curl -sS --max-time 30 \
   -H "Authorization: Bearer $GH_TOKEN" \
   -H "Accept: application/vnd.github+json" \
-  "$API/actions/workflows/daily.yml/runs?per_page=20" || echo '{}')
+  "$API/actions/workflows/daily.yml/runs?per_page=20" \
+  -o "$RUNS_FILE" || echo '{}' > "$RUNS_FILE"
 
-if [ -z "$RUNS" ]; then
-  RUNS='{}'
+if [ ! -s "$RUNS_FILE" ]; then
+  echo '{}' > "$RUNS_FILE"
 fi
+echo "运行记录字节数：$(wc -c < "$RUNS_FILE")"
 
-VERDICT=$(RUNS_JSON="$RUNS" python3 - <<'PY'
+VERDICT=$(RUNS_FILE="$RUNS_FILE" python3 - <<'PY'
 import json, os
 from datetime import datetime, timedelta, timezone
 
@@ -39,7 +48,8 @@ bj = timezone(timedelta(hours=8))
 today = datetime.now(bj).date().isoformat()
 
 try:
-    d = json.loads(os.environ.get("RUNS_JSON") or "{}")
+    with open(os.environ["RUNS_FILE"], encoding="utf-8") as f:
+        d = json.load(f)
 except Exception:
     print("API_FAIL:json")
     raise SystemExit
