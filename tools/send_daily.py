@@ -110,9 +110,14 @@ def daily_gate(state, snapshot, force=False, mode='daily'):
         label = '周报' if mode == 'weekly' else '日报'
         return False, 'ALREADY_SENT 今日 %s 已发过%s（asOf=%s，messageId %s）；如需重发加 --force' % (
             today, label, last.get('asOf') or '—', (last.get('messageId') or '—'))
-    if mode == 'daily' and as_of and as_of < today:
-        return False, 'DATA_STALE 快照 dataAsOf=%s 早于今天 %s（数据尚未更新），不发旧数据；dataAsOf 推进后会自动发' % (
-            as_of, today)
+    # ★ 2026-12-03 用户拍板「每天必发」，去掉原来的 DATA_STALE 拒发 ★
+    #   原逻辑：dataAsOf 早于今天 → 判「数据未更新」→ 整封不发。
+    #   后果：12-01 之后库里再没新公告（源头确实没新项目），于是 12-02、12-03
+    #   两天都没有邮件。用户看到的是「系统坏了」，而不是「今天没新项目」——
+    #   沉默和故障在他那边长得一模一样。用户明确要求：哪怕零新增也要每天有一封，
+    #   让「今天没新东西」变成一句明说，而不是靠收件箱空着去猜。
+    #   仍然保留「今天已发过就不再发」的幂等锁（上面那段），避免一天发多封。
+    #   数据日期由邮件正文的「数据截止」一行体现，不再当拒发理由。
     return True, ''
 
 
