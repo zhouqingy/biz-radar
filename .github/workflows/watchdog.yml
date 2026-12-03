@@ -36,11 +36,15 @@ on:
   # 自测入口：改动本文件或判定脚本时自动跑一次，便于确认判定逻辑真的能跑通
   # （token 没有 actions:write，无法用 workflow_dispatch API 手动点）。
   # 触发器只盯这两个文件，日常数据提交不会命中。
-  push:
-    paths:
-      - '.github/workflows/watchdog.yml'
-      - 'biz-radar-tools/watchdog_check.sh'
-      - 'biz-radar-tools/watchdog_gate.py'
+  # 自测入口（2026-12-03 用过后已关闭）
+  # 保留注释不删：下次改判定逻辑，把这三行 push 块打开，提交一次就能真跑验证，
+  # 验完立刻关掉。注意 GitHub 对 push 触发是「文件在 main 上变了就触发」，
+  # 所以关掉这里的唯一办法是再提交一次 —— 这本身也会触发一次，属正常。
+  # push:
+  #   paths:
+  #     - '.github/workflows/watchdog.yml'
+  #     - 'biz-radar-tools/watchdog_check.sh'
+  #     - 'biz-radar-tools/watchdog_gate.py'
   workflow_dispatch:
 
 permissions:
