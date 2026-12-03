@@ -40,6 +40,7 @@ on:
     paths:
       - '.github/workflows/watchdog.yml'
       - 'biz-radar-tools/watchdog_check.sh'
+      - 'biz-radar-tools/watchdog_gate.py'
   workflow_dispatch:
 
 permissions:
