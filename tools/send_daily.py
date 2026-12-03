@@ -63,10 +63,15 @@ def load_state():
     try:
         with open(STATE_PATH, encoding='utf-8') as f:
             data = json.load(f)
+        # 2026-12-03 补：原来只放行 sent/spot/daily，把 weekly 和 team 丢了。
+        # 后果：save_state 写的 state['weekly'] / state['team'] 下次读回来变成空，
+        #       同事名单的「距上次≥3 天」闸门永远读到 0 → 等于没有闸门。
+        #       （今天加 team_gate 时实测出来的，不是理论问题。）
         return {'sent': data.get('sent') or {}, 'spot': data.get('spot') or {},
-                'daily': data.get('daily') or {}}
+                'daily': data.get('daily') or {}, 'weekly': data.get('weekly') or {},
+                'team': data.get('team') or {}}
     except FileNotFoundError:
-        return {'sent': {}, 'spot': {}, 'daily': {}}
+        return {'sent': {}, 'spot': {}, 'daily': {}, 'weekly': {}, 'team': {}}
 
 
 def save_state(state):
@@ -84,6 +89,48 @@ def save_state(state):
         json.dump(state, f, ensure_ascii=False, indent=2, sort_keys=True)
         f.write('\n')
     os.replace(temp, STATE_PATH)
+
+
+def team_gate(cfg=None):
+    """同事名单的频率闸门（2026-12-03 用户拍板）。
+
+    用户原话：「这六个邮箱是我同事的邮箱……但是记好只能发一次啊。别别别那个
+    别那个骚扰他们……最好只一周发一次（周五九点更新完后）或者三天发一次
+    （周一周四）」。落地为两道保险，任一不满足就不发：
+
+      ① 只在配置的星期发（默认周一 / 周四）；
+      ② 距上一次成功发给同事，至少间隔 cfg.team_schedule.min_gap_days 天（默认 3）。
+
+    为什么需要 ②：周一/周四本来天然间隔 3~4 天，但补跑、手工重跑会让同一天变成
+    两封。② 用 `state['team']` 里记的上次日期兜底，同周不会因为补跑多发一封。
+
+    返回 (ok, why)。ok=False 时 why 是给人看的一句话。
+    """
+    cfg = cfg or recipients_table()
+    sched = cfg.get('team_schedule') or {}
+    weekdays = sched.get('weekdays') or [1, 4]
+    gap_days = int(sched.get('min_gap_days') or 3)
+
+    # date.isoweekday(): 周一=1 … 周日=7
+    if TODAY.isoweekday() not in weekdays:
+        names = {1: '周一', 2: '周二', 3: '周三', 4: '周四', 5: '周五', 6: '周六', 7: '周日'}
+        want = ' / '.join(names.get(d, str(d)) for d in weekdays)
+        return False, 'TEAM_NOT_SCHEDULED 今天%s不在同事发送日（%s）；同事名单保持安静' % (
+            names.get(TODAY.isoweekday(), ''), want)
+
+    last = (load_state().get('team') or {})
+    last_date = last.get('date') or ''
+    if last_date:
+        try:
+            prev = dt.date.fromisoformat(last_date[:10])
+        except ValueError:
+            prev = None
+        if prev:
+            gap = (TODAY - prev).days
+            if gap < gap_days:
+                return False, 'TEAM_TOO_SOON 上次发给同事是 %s（%d 天前，要求至少 %d 天）；本次不发，避免打扰' % (
+                    last_date[:10], gap, gap_days)
+    return True, ''
 
 
 def daily_gate(state, snapshot, force=False, mode='daily'):
@@ -390,10 +437,12 @@ def main(argv=None):
             print('NO_RECIPIENTS 收件人表缺少 %s' % key)
             return 2
         if args.group == 'team':
-            if not args.i_approve_team:
-                print('TEAM_NOT_APPROVED 同事名单需本人审核通过后加 --i-approve-team 才发送；当前名单 %d 人：%s'
-                      % (len(roster), ','.join(roster)))
-                return 2
+            # 2026-12-03 用户拍板：同事名单改为「周一 / 周四 + 距上次≥3 天」自动发送，
+            # 不再每次都要 --i-approve-team（那会漏发）；频率闸门见 team_gate()。
+            ok, why = team_gate(cfg)
+            if not ok:
+                print(why)
+                return 0
             args.weekly = True
         args.to = ','.join(roster)
         print('RECIPIENTS %s %s' % (key, ','.join(roster)))
@@ -452,6 +501,12 @@ def main(argv=None):
                            'at': dt.datetime.now().isoformat(timespec='seconds'),
                            'asOf': str((snapshot.get('meta') or {}).get('dataAsOf') or ''),
                            'messageId': message_ids[0] if message_ids else ''}
+        # 只有发给同事名单时才记 team 锁（本人周报不占这个闸门）
+        if args.group == 'team':
+            state['team'] = {'date': TODAY.isoformat(),
+                             'at': dt.datetime.now().isoformat(timespec='seconds'),
+                             'count': len(recipients),
+                             'messageIds': message_ids}
     save_state(state)
     write_delivery(delivery_record(mode, 'sent', subject, recipients, snapshot=snapshot, counts=counts, message_ids=message_ids))
     return 0
