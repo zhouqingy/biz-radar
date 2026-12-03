@@ -713,8 +713,13 @@ if os.path.exists(SEEN_FILE):
         seen_prev = set()
 for r in out:
     r['_new'] = r['id'] not in seen_prev
-# 回写基线：本次全量 id 即下一版的对照表
-json.dump(sorted({r['id'] for r in out}),
+# 回写基线：**只增不减**（2026-12-03 修）。
+#   原实现 `sorted({r['id'] for r in out})` 是「全量覆盖成本轮 id」，
+#   一旦某一轮跑的时候数据不全（比如采集还没 merge 进来就先跑了一次），
+#   基线就被缩水，以后那些老项目会重新被当成「新增」报出来。
+#   实测事故：本地基线被缩到 2115，远端本来是 4046，差点推上去把基线砍半。
+#   现在改成 旧基线 ∪ 本轮 id，只加不删；本轮真新增仍按「不在旧基线里」算。
+json.dump(sorted(seen_prev | {r['id'] for r in out}),
           open(SEEN_FILE, 'w', encoding='utf-8'), ensure_ascii=False)
 _nnew = sum(1 for r in out if r['_new'])
 print('\n新增判定：上一版基线 %d 条 → 本轮真新增 %d 条' % (len(seen_prev), _nnew))
