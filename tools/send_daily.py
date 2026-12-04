@@ -30,7 +30,20 @@ from mail_rules import daily_routes, date_of, recent, root_key, title_of, unique
 from biz_rules import judge
 
 OWNER = '3072871455@qq.com'
-TODAY = dt.date.today()
+
+# ── 日期一律用北京时间（2026-12-04 事故 §5.161）────────────────────────
+# GitHub runner 的 dt.date.today() 是 UTC：北京 12-04 06:48 时 UTC 还是 12-03（周四）。
+# 结果 team_gate 把「周五早上」当成「周四」→ 给 6 个同事误发了一封周报。
+# 所有「今天 / 星期几 / 距上次几天」的判断都必须按北京日期，否则跨零点附近全错位。
+CN_TZ = dt.timezone(dt.timedelta(hours=8))
+
+
+def now_cn():
+    return dt.datetime.now(CN_TZ)
+
+
+_TODAY_OVERRIDE = (os.environ.get('MAIL_TODAY') or '').strip()
+TODAY = dt.date.fromisoformat(_TODAY_OVERRIDE) if _TODAY_OVERRIDE else now_cn().date()
 STATE_PATH = os.environ.get('MAIL_STATE') or os.path.join(HERE, 'raw', 'mail_state.json')
 DELIVERY_LOG = os.environ.get('MAIL_DELIVERY_LOG') or os.path.join(HERE, 'raw', 'mail_delivery_log.jsonl')
 RECIPIENTS_PATH = os.environ.get('MAIL_RECIPIENTS') or os.path.join(HERE, 'raw', 'mail_recipients.json')
@@ -83,7 +96,7 @@ def save_state(state):
     dl = state.get('daily') or {}
     if dl.get('date') and dl['date'] < (TODAY - dt.timedelta(days=7)).isoformat():
         state['daily'] = {}
-    state['updated'] = dt.datetime.now().isoformat(timespec='seconds')
+    state['updated'] = now_cn().isoformat(timespec='seconds')
     temp = STATE_PATH + '.tmp'
     with open(temp, 'w', encoding='utf-8') as f:
         json.dump(state, f, ensure_ascii=False, indent=2, sort_keys=True)
@@ -110,6 +123,12 @@ def team_gate(cfg=None):
     sched = cfg.get('team_schedule') or {}
     weekdays = sched.get('weekdays') or [1, 4]
     gap_days = int(sched.get('min_gap_days') or 3)
+
+    # 同一北京自然日最多一封（硬锁，防 state 未落库时补跑重发）
+    _last = (load_state().get('team') or {})
+    if (_last.get('date') or '')[:10] == TODAY.isoformat():
+        return False, 'TEAM_ALREADY_TODAY 今天 %s 已给同事发过一封（%s），不再重复' % (
+            TODAY.isoformat(), _last.get('at') or '')
 
     # date.isoweekday(): 周一=1 … 周日=7
     if TODAY.isoweekday() not in weekdays:
@@ -170,7 +189,7 @@ def daily_gate(state, snapshot, force=False, mode='daily'):
 
 def delivery_record(mode, status, subject='', recipients=None, error='', snapshot=None, counts=None, message_ids=None):
     return {
-        'at': dt.datetime.now().isoformat(timespec='seconds'), 'mode': mode, 'status': status,
+        'at': now_cn().isoformat(timespec='seconds'), 'mode': mode, 'status': status,
         'subject': subject, 'recipients': recipients or [], 'error': error,
         'messageIds': message_ids or [], 'dataAsOf': str((snapshot or {}).get('meta', {}).get('dataAsOf') or ''),
         'items': (snapshot or {}).get('counts', {}).get('items', 0),
@@ -488,7 +507,7 @@ def main(argv=None):
     state = load_state()
     if mode == 'daily':
         state['daily'] = {'date': TODAY.isoformat(),
-                          'at': dt.datetime.now().isoformat(timespec='seconds'),
+                          'at': now_cn().isoformat(timespec='seconds'),
                           'asOf': str((snapshot.get('meta') or {}).get('dataAsOf') or ''),
                           'messageId': message_ids[0] if message_ids else ''}
         for row in routes['oversea7']:
@@ -498,13 +517,13 @@ def main(argv=None):
             state['spot'][root_key(title_of(row))] = TODAY.isoformat()
     elif mode == 'weekly':
         state['weekly'] = {'date': TODAY.isoformat(),
-                           'at': dt.datetime.now().isoformat(timespec='seconds'),
+                           'at': now_cn().isoformat(timespec='seconds'),
                            'asOf': str((snapshot.get('meta') or {}).get('dataAsOf') or ''),
                            'messageId': message_ids[0] if message_ids else ''}
         # 只有发给同事名单时才记 team 锁（本人周报不占这个闸门）
         if args.group == 'team':
             state['team'] = {'date': TODAY.isoformat(),
-                             'at': dt.datetime.now().isoformat(timespec='seconds'),
+                             'at': now_cn().isoformat(timespec='seconds'),
                              'count': len(recipients),
                              'messageIds': message_ids}
     save_state(state)
