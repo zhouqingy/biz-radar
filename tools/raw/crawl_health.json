@@ -1,18 +1,18 @@
 {
- "date": "2026-12-04",
+ "date": "2026-12-05",
  "ci": {
-  "added": 146,
-  "failed": 4,
-  "rawAfter": 12456
+  "added": 21,
+  "failed": 3,
+  "rawAfter": 12477
  },
- "rawNet": 146,
+ "rawNet": 21,
  "sandboxFresh": 0,
  "metaNew": 0,
  "metaAsOf": "2026-12-03",
  "verdict": "ok",
- "note": "正常：CI 新增 146 条",
+ "note": "正常：CI 新增 21 条",
  "lastSandbox": "2026-11-24",
- "daysSinceSandbox": 10,
+ "daysSinceSandbox": 11,
  "hist": [
   {
    "d": "2026-12-01",
@@ -29,6 +29,12 @@
   {
    "d": "2026-12-04",
    "ci": 146,
+   "sb": 0,
+   "v": "ok"
+  },
+  {
+   "d": "2026-12-05",
+   "ci": 21,
    "sb": 0,
    "v": "ok"
   }
