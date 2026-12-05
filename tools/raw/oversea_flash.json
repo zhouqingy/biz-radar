@@ -1,12 +1,27 @@
 {
- "updated": "2026-12-04 18:13",
- "n": 153,
+ "updated": "2026-12-05 04:50",
+ "n": 154,
  "classifier": "94a59cef",
  "leadQc": {
   "leads": 30,
-  "ratio": 0.196
+  "ratio": 0.194
  },
  "items": [
+  {
+   "title": "三星电子正推进收购美国数据中心冷却设备企业Modexus Solutions：三星电子正推进收购美国数据中心冷却设备企业Modexus Solutions。据报道，三星电子已进入收",
+   "url": "https://finance.sina.com.cn/7x24/?id=5260428&zhibo_id=152",
+   "summary": "【三星电子正推进收购美国数据中心冷却设备企业Modexus Solutions】三星电子正推进收购美国数据中心冷却设备企业Modexus Solutions。 据报道，三星电子已进入收购Modexus的最后谈判阶段。",
+   "date": "2026-12-05",
+   "datetime": "2026-12-05 00:00",
+   "src": "新浪财经7x24",
+   "kw": "auto:新浪财经7x24",
+   "sc": 6,
+   "tier": "A",
+   "tierwhy": "业务层级=datactr（备案口径未覆盖）",
+   "sem": "KEEP",
+   "semwhy": "未命中已启用的过滤规则",
+   "chan": "auto"
+  },
   {
    "title": "耐普矿机董事长郑浩赴秘鲁、智利工厂考察投产准备",
    "url": "https://news.goalfore.cn/latest/detail/110465.html",
