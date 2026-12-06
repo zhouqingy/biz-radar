@@ -10,7 +10,7 @@
     },
     "data.changes.js": {
       "bytes": 38192,
-      "sha256": "54571c9b3f2c92d626ee0ab6ea8830d473afc3aaaa7e09675c5d259d4b92abf9"
+      "sha256": "2212947cb96dfb9a5cc6fea99a3bc02fce9b9808c9a7a93d47ef81c956e37cb7"
     },
     "data.chunk-lead.js": {
       "bytes": 266158,
@@ -22,7 +22,7 @@
     },
     "data.core.js": {
       "bytes": 17763,
-      "sha256": "1a02b411a777c0d2051b5ebbb76d572a6608318e3f208b1969aec1fb850bce64"
+      "sha256": "3b300029601160fc44b3cbe15497e49526715872cb1df506a0f46a47c66368ee"
     },
     "data.entprobe.js": {
       "bytes": 1013545,
@@ -30,23 +30,23 @@
     },
     "data.graph.js": {
       "bytes": 330728,
-      "sha256": "41516375122cdbd7f17166052e736db9e18c250700939a7f7b07cbf89c2acf78"
+      "sha256": "10e27f7c78548544f86c0a82a08e5be515265437bf1a8dcaed8c1109fcc72c0e"
     },
     "data.items.js": {
       "bytes": 29006,
       "sha256": "8a2556a31f013bcb076444b3d9a995ad666174424afe650fdaee3667326c8f00"
     },
     "data.js": {
-      "bytes": 2346744,
-      "sha256": "99abc0f208e9c575c7b7cae5b367fe3b44044842d2ec172ca11afa30123693e2"
+      "bytes": 2347756,
+      "sha256": "5bd9ef43908d736e0404a8a5ebdb6d4c310a914feffa12b6eb706b85a5448473"
     },
     "data.metalhist.js": {
       "bytes": 361634,
       "sha256": "956588133483b65e4f27470791fa6016009f2d9a1823e4975f58bf51ae0b79d6"
     },
     "data.news.js": {
-      "bytes": 537895,
-      "sha256": "96170304b1f9828020063d88f1c39f15d68ef7c078a68cc1acdfe7e14b7a973c"
+      "bytes": 538907,
+      "sha256": "d327745186032a545d7dc455c6a31d5a5f59f19e8ab0d637506db4dcf27512dc"
     },
     "data.org.js": {
       "bytes": 820523,
@@ -58,7 +58,7 @@
     },
     "data.plan.js": {
       "bytes": 100506,
-      "sha256": "5b675f9492e1783ee37f61b888ebf0803b2c9933af7f4cd8314e1ac0770aec96"
+      "sha256": "0b81b0697d5f711fce3a4d56b39222d45b9d17e89eaecc4a90ac9a75b61a9a02"
     },
     "data.policy.js": {
       "bytes": 33162,
@@ -73,8 +73,8 @@
       "sha256": "faca5312ff10424a03771421c8df043615f6d28981607db78d49caf4cffd04bb"
     },
     "index.html": {
-      "bytes": 866764,
-      "sha256": "173925e2632da4cb403029f7e41c0672d7a6d69dc5db9f5a0b07c6f45f303a91"
+      "bytes": 866782,
+      "sha256": "cbbe8aa71feb02bf0545b573382ec0864182184788bf80bf2d566e6edede130a"
     }
   },
   "modules": {
@@ -88,7 +88,7 @@
     },
     "health": {
       "errors": 0,
-      "generated": "2026-12-05 17:07",
+      "generated": "2026-12-06 04:45",
       "warnings": 2
     },
     "items": {
@@ -122,21 +122,21 @@
       "updated": "2026-12-05"
     },
     "overseaFlash": {
-      "count": 169,
-      "latestDate": "2026-12-05",
+      "count": 171,
+      "latestDate": "2026-12-06",
       "leads": 31,
       "leadsLatest": "2026-12-04"
     },
     "plan": {
       "count": 153,
-      "gen": "2026-12-05"
+      "gen": "2026-12-06"
     }
   },
   "run": {
     "attempt": "1",
-    "baseSha": "6b8d785600c0b48acec5840e87cfbeb966c904b2",
-    "builtAt": "2026-12-05T17:07:18+00:00",
-    "id": "47541446698",
+    "baseSha": "ec8992c0e7a796bf8e34c3b1b335765b5c0abb4c",
+    "builtAt": "2026-12-06T04:45:36+00:00",
+    "id": "47606144405",
     "scope": "daily",
     "sourceHealth": "",
     "workflow": "商机雷达每日更新"
