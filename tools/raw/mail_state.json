@@ -1,9 +1,9 @@
 {
   "daily": {
     "asOf": "2026-12-03",
-    "at": "2026-12-06T01:08:09+08:00",
-    "date": "2026-12-06",
-    "messageId": "<f771a9bdf61b42dea9c89e758752bbf2@biz-radar.local>"
+    "at": "2026-12-07T01:00:31+08:00",
+    "date": "2026-12-07",
+    "messageId": "<e07c89da4f6a47feadbf50de1f62322c@biz-radar.local>"
   },
   "sent": {
     "2.27亿海外订单落袋双良节能空冷系统挺进阿尔及利亚1400MW级电站": "2026-11-25",
@@ -44,23 +44,23 @@
     "湖南安装签约哈萨克斯坦阿拉木图固废处置发电": "2026-11-26"
   },
   "team": {
-    "at": "2026-12-03T22:48:03",
+    "at": "2026-12-07T01:00:51+08:00",
     "count": 6,
-    "date": "2026-12-03",
+    "date": "2026-12-07",
     "messageIds": [
-      "<1aa7bc9b06494efe9ffbd0982d2605d1@biz-radar.local>",
-      "<d542e716b8fa4686b7f0c41b6a94c613@biz-radar.local>",
-      "<e918c234e38f4cfd83cebe2e580ff17b@biz-radar.local>",
-      "<499388c24ccb415c87a63cac2d1e06cd@biz-radar.local>",
-      "<748eaacc943648029400df617bf405fa@biz-radar.local>",
-      "<340fa24a8f2940c38d885ab285561d6c@biz-radar.local>"
+      "<327ca8b5765b41679d69b74d3af7735c@biz-radar.local>",
+      "<ce3764d06c7b42a2b8a22666474d96c3@biz-radar.local>",
+      "<716465f7caa5448f92bf9b7931fe1ce9@biz-radar.local>",
+      "<f60e21aa77414e69a883783fcf051bb9@biz-radar.local>",
+      "<6780c75e759d42df95bd9f22d64958a4@biz-radar.local>",
+      "<00bfb749dfed4a6d9b8643be82b09fda@biz-radar.local>"
     ]
   },
-  "updated": "2026-12-06T01:08:09+08:00",
+  "updated": "2026-12-07T01:00:51+08:00",
   "weekly": {
     "asOf": "2026-12-03",
-    "at": "2026-12-03T22:48:03",
-    "date": "2026-12-03",
-    "messageId": "<1aa7bc9b06494efe9ffbd0982d2605d1@biz-radar.local>"
+    "at": "2026-12-07T01:00:51+08:00",
+    "date": "2026-12-07",
+    "messageId": "<327ca8b5765b41679d69b74d3af7735c@biz-radar.local>"
   }
 }
