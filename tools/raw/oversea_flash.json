@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-06 04:30",
- "n": 171,
+ "updated": "2026-12-06 16:46",
+ "n": 175,
  "classifier": "94a59cef",
  "leadQc": {
-  "leads": 31,
-  "ratio": 0.181
+  "leads": 32,
+  "ratio": 0.183
  },
  "items": [
   {
@@ -36,6 +36,58 @@
    "sem": "KEEP",
    "semwhy": "E档（企业海外动向，主档未过）",
    "chan": "autoE"
+  },
+  {
+   "title": "华新包装公司顺利取得尼泊尔市场准入资格",
+   "url": "https://news.goalfore.cn/latest/detail/110659.html",
+   "summary": "尼泊尔标准与计量局专家组在包装公司进行现场审核 11月27日，华新包装公司收到尼泊尔标准与计量局颁发的NS591国家标准标志使用许可证，该公司水泥包装袋顺利取得尼泊尔市场准入资格。 尼泊尔NS标准对编织布原材料、拉力、涂膜克重、跌落试验等指标要求高于国内国标。",
+   "date": "2026-12-06",
+   "datetime": "2026-12-06 00:00",
+   "src": "国复咨询",
+   "kw": "watchlist",
+   "sc": 4,
+   "tier": "W",
+   "tierwhy": "命中企业名单：华新",
+   "sem": "KEEP",
+   "semwhy": "名单企业动向（用户 11-23 勾选）",
+   "chan": "watchlist"
+  },
+  {
+   "title": "沙特PIF以2.06亿美元入股创新新材参建的沙特红海铝产业链项目（50万吨电解铝+50万吨高精度铝棒/板带箔）",
+   "url": "https://news.smm.cn/live/detail/NVNKIF6V7UTM7E6OBEKL3WJKHDGAW3T5ZF3RKEQ",
+   "summary": "创新新材 12 月 2 日公告：沙特公共投资基金（PIF）旗下 Metal Crest 认购红海项目公司 Red Sea Aluminium Industrial Company 25% 间接股权，价款约 2.064 亿美元，资金用于项目建设； 项目位于沙特延布工业园区",
+   "date": "2026-12-06",
+   "datetime": "2026-12-06 00:00",
+   "src": "SMM上海有色网",
+   "kw": "watchlist",
+   "sc": 4,
+   "tier": "W",
+   "tierwhy": "命中企业名单：创新新材",
+   "sem": "KEEP",
+   "semwhy": "名单企业动向（用户 11-23 勾选）",
+   "chan": "watchlist",
+   "leadKey": "创新新材|沙特|电解铝/氧化铝|50万吨",
+   "leadActor": "创新新材",
+   "leadIndustry": "电解铝/氧化铝",
+   "leadStage": "开工/奠基",
+   "leadGeo": "沙特",
+   "energyOpportunity": "潜在：自备电厂、余热利用、储能",
+   "sourceStatus": "公开媒体·待核"
+  },
+  {
+   "title": "乌克兰总统泽连斯基：昨晚，基辅以及第聂伯罗、哈尔科夫和苏梅地区的发电设施和变电站遭到袭击。",
+   "url": "https://finance.sina.com.cn/7x24/?id=5261439&zhibo_id=152",
+   "summary": "乌克兰总统泽连斯基：昨晚，基辅以及第聂伯罗、哈尔科夫和苏梅地区的发电设施和变电站遭到袭击。",
+   "date": "2026-12-06",
+   "datetime": "2026-12-06 00:00",
+   "src": "新浪财经7x24",
+   "kw": "auto:新浪财经7x24",
+   "sc": 6,
+   "tier": "A",
+   "tierwhy": "业务层级=selfplant（备案口径未覆盖）",
+   "sem": "KEEP",
+   "semwhy": "未命中已启用的过滤规则",
+   "chan": "auto"
   },
   {
    "title": "蒙娜丽莎落子哈萨克斯坦建陶瓷基地 投资6亿元",
@@ -1321,6 +1373,21 @@
    "leadGeo": "埃及",
    "energyOpportunity": "潜在：热电联产、集中供热供汽、余热利用",
    "sourceStatus": "公开媒体·待核"
+  },
+  {
+   "title": "大庆油田中标哈萨克斯坦阿克纠宾油田数据库项目",
+   "url": "https://news.goalfore.cn/latest/detail/110634.html",
+   "summary": "11月24日至27日，华赣环境集团党委副书记、总经理洪平率队赴马来西亚沙巴州，围绕固体废物焚烧发电项目开展实地调研与业务交流。 华赣环境集团副总工程师罗小冬、清洁发电事业部相关负责同志参加交流活动。",
+   "date": "2026-11-26",
+   "datetime": "2026-11-26 00:00",
+   "src": "国复咨询",
+   "kw": "auto:国复咨询",
+   "sc": 8,
+   "tier": "S",
+   "tierwhy": "工程含：焚烧发电",
+   "sem": "KEEP",
+   "semwhy": "未命中已启用的过滤规则",
+   "chan": "auto"
   },
   {
    "title": "阿尔及利亚热镀锌项目投产",
