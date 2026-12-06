@@ -54,6 +54,12 @@ TEAM_ENABLED = (os.environ.get('MAIL_TEAM_ENABLED') or '').strip() in ('1', 'tru
 # 时段这一维度以前完全没有，只判日期，所以跨零点就漏。
 SEND_WINDOW = (dt.time(7, 30), dt.time(21, 30))
 
+# ── 同事线专属时段：工作日 09:00–17:30（2026-12-07 用户指令）────────────
+# 用户原话：「给我同事发邮件最好调在上午 9 点到晚上 5 点半这个时间段之间，
+# 过了这个时间段其他的时间都不要发」。
+# 这是在上面的全局时间窗之外**再收一层**，两段都要满足才发。
+TEAM_WINDOW = (dt.time(9, 0), dt.time(17, 30))
+
 _TODAY_OVERRIDE = (os.environ.get('MAIL_TODAY') or '').strip()
 TODAY = dt.date.fromisoformat(_TODAY_OVERRIDE) if _TODAY_OVERRIDE else now_cn().date()
 
@@ -136,7 +142,8 @@ def team_gate(cfg=None):
     （周一周四）」。落地为两道保险，任一不满足就不发：
 
       ① 只在配置的星期发（默认周一 / 周四）；
-      ② 距上一次成功发给同事，至少间隔 cfg.team_schedule.min_gap_days 天（默认 3）。
+      ② 距上一次成功发给同事，至少间隔 cfg.team_schedule.min_gap_days 天（默认 3）；
+      ③ 只在 09:00–17:30 之间发（2026-12-07 用户指令，见 TEAM_WINDOW）。
 
     为什么需要 ②：周一/周四本来天然间隔 3~4 天，但补跑、手工重跑会让同一天变成
     两封。② 用 `state['team']` 里记的上次日期兜底，同周不会因为补跑多发一封。
@@ -153,6 +160,16 @@ def team_gate(cfg=None):
     if (_last.get('date') or '')[:10] == TODAY.isoformat():
         return False, 'TEAM_ALREADY_TODAY 今天 %s 已给同事发过一封（%s），不再重复' % (
             TODAY.isoformat(), _last.get('at') or '')
+
+    # 同事专属时段 09:00–17:30（2026-12-07 用户指令）。不在这个钟点内一律不发，
+    # 哪怕日期、间隔都对。工作日白天发才不打扰人，凌晨/夜里发等于骚扰。
+    _tn = (os.environ.get('MAIL_TEAM_NOW') or '').strip()   # 测试钩子，生产不设
+    if _tn or not _TODAY_OVERRIDE:
+        _now = dt.datetime.fromisoformat(_tn).time() if _tn else now_cn().time()
+        if _now < TEAM_WINDOW[0] or _now > TEAM_WINDOW[1]:
+            return False, 'TEAM_OFF_HOURS 北京时间 %s 不在同事发送时段（%s–%s）；本次不发' % (
+                _now.strftime('%H:%M'),
+                TEAM_WINDOW[0].strftime('%H:%M'), TEAM_WINDOW[1].strftime('%H:%M'))
 
     # date.isoweekday(): 周一=1 … 周日=7
     if TODAY.isoweekday() not in weekdays:
