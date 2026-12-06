@@ -713,6 +713,13 @@ if os.path.exists(SEEN_FILE):
         seen_prev = set()
 for r in out:
     r['_new'] = r['id'] not in seen_prev
+    #   ↑ 基线口径就该是「不在上一版基线里」。_new 标记在去重阶段另有用途（信息择优），
+    #     不能拿来当「新增」判据 —— 12-04 实测：拿它当判据会虚报 1673 条。
+    #     本轮新增的「真实可见」记录由下面的 raw/daily_new 单独算（只取本轮采集窗口）。
+# ⚠ 2026-12-04 结论（试过又改回来的，别再动）：_new 只能是「不在上一版基线里」。
+#   曾改成「不在基线 OR merge_into 已标记」，结果虚报 1673 条 —— 因为 merge_into 的
+#   标记表示「信息更优、替换了旧行」，语义是择优，不是新增。
+#   想知道「今天真正多了什么」，看 raw/daily_new/<日期>.json（按采集窗口另算）。
 # 回写基线：**只增不减**（2026-12-03 修）。
 #   原实现 `sorted({r['id'] for r in out})` 是「全量覆盖成本轮 id」，
 #   一旦某一轮跑的时候数据不全（比如采集还没 merge 进来就先跑了一次），
@@ -723,6 +730,26 @@ json.dump(sorted(seen_prev | {r['id'] for r in out}),
           open(SEEN_FILE, 'w', encoding='utf-8'), ensure_ascii=False)
 _nnew = sum(1 for r in out if r['_new'])
 print('\n新增判定：上一版基线 %d 条 → 本轮真新增 %d 条' % (len(seen_prev), _nnew))
+
+# ── 每日变化快照（2026-12-04 新增，供「人工更新后发一版」用）────────────
+# 用户要「更新完发我一版」，就得能回答「这一版比上一版多了什么」。
+# 只写一个统计文件，不改主数据：raw/daily_new/<日期>.json
+_DAY = os.environ.get('BIZ_DAY') or ''
+if _DAY:
+    # 统计口径：只算**本轮采集窗口内**（BIZ_DAY 前 3 天起）且不在基线里的条目。
+    # 历史数据第一次被某次采集带回来时也有 _new，但那些是旧闻，不该算今日新增。
+    import datetime as _dtm
+    _from = (_dtm.date.fromisoformat(_DAY) - _dtm.timedelta(days=3)).isoformat()
+    _nd = [dict(t=r.get('t'), d=r.get('d'), g=r.get('g'), rg=r.get('rg'),
+                st=r.get('st'), buyer=r.get('buyer'), amt=r.get('amt'),
+                url=r.get('url'), p=r.get('p'))
+           for r in out if r.get('_new') and (r.get('d') or '') >= _from]
+    _nd.sort(key=lambda x: (x.get('d') or '', x.get('g') or ''), reverse=True)
+    os.makedirs(os.path.join(RAW, 'daily_new'), exist_ok=True)
+    json.dump({'day': _DAY, 'baseline': len(seen_prev), 'n': len(_nd), 'items': _nd},
+              open(os.path.join(RAW, 'daily_new', _DAY + '.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, indent=1)
+    print('每日变化快照：raw/daily_new/%s.json（真新增 %d 条）' % (_DAY, len(_nd)))
 
 # ============ 6.6 buyer 兜底（2026-11-16 §5.60）====================
 # 各采集分支对 detail.buyer / snip 的处理不统一：部分分支 merged 里
