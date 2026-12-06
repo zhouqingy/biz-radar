@@ -57,6 +57,11 @@ case "$VERDICT" in
     echo "今天有运行正在进行中，不补跑（避免并发冲突）"
     exit 0
     ;;
+  QUIET_HOURS:*)
+    echo "静默时段（北京 ${VERDICT#QUIET_HOURS:}），不补跑"
+    echo "  半夜补跑会连带触发发信（2026-12-07 §5.164：01:00 误发同事周报的成因）"
+    exit 0
+    ;;
   NEED)
     echo "今天还没有成功的 daily 运行，触发一次补跑"
     ;;

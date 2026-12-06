@@ -42,8 +42,32 @@ def now_cn():
     return dt.datetime.now(CN_TZ)
 
 
+# ── 同事线总开关（2026-12-07 用户指令：「别给我同事发邮件了」）──────────
+# 默认 **关闭**。只有显式 MAIL_TEAM_ENABLED=1 才可能发，且还要再过 team_gate。
+# 为什么必须这么硬：team_gate 只管「哪天、隔几天」，管不住「几点」和「谁触发的」。
+# 12-07 凌晨 01:00 那封，日期判定是对的（确实是周一），只是被看门狗跨零点补跑带出去。
+TEAM_ENABLED = (os.environ.get('MAIL_TEAM_ENABLED') or '').strip() in ('1', 'true', 'yes', 'on')
+
+# ── 发信时间窗（2026-12-07 事故 §5.164）──────────────────────────────
+# 北京时间 07:30 之前、21:30 之后，任何邮件都不发（--dry 预览不受限）。
+# 为什么：看门狗在 00:20 判定「今天还没跑」→ 补跑 → 连带发信，凌晨 1 点收信。
+# 时段这一维度以前完全没有，只判日期，所以跨零点就漏。
+SEND_WINDOW = (dt.time(7, 30), dt.time(21, 30))
+
 _TODAY_OVERRIDE = (os.environ.get('MAIL_TODAY') or '').strip()
 TODAY = dt.date.fromisoformat(_TODAY_OVERRIDE) if _TODAY_OVERRIDE else now_cn().date()
+
+
+def off_hours():
+    """当前北京时刻是否在禁发时段。返回 (是否禁发, 说明)。"""
+    if _TODAY_OVERRIDE:
+        return False, ''          # 测试模式按指定日期跑，不受真实时钟限制
+    now = now_cn()
+    if now.time() < SEND_WINDOW[0] or now.time() > SEND_WINDOW[1]:
+        return True, 'MAIL_OFF_HOURS 北京时间 %s 不在发信时段（%s–%s），本次不发' % (
+            now.strftime('%H:%M'),
+            SEND_WINDOW[0].strftime('%H:%M'), SEND_WINDOW[1].strftime('%H:%M'))
+    return False, ''
 STATE_PATH = os.environ.get('MAIL_STATE') or os.path.join(HERE, 'raw', 'mail_state.json')
 DELIVERY_LOG = os.environ.get('MAIL_DELIVERY_LOG') or os.path.join(HERE, 'raw', 'mail_delivery_log.jsonl')
 RECIPIENTS_PATH = os.environ.get('MAIL_RECIPIENTS') or os.path.join(HERE, 'raw', 'mail_recipients.json')
@@ -456,6 +480,11 @@ def main(argv=None):
             print('NO_RECIPIENTS 收件人表缺少 %s' % key)
             return 2
         if args.group == 'team':
+            # 2026-12-07 用户指令：「别给我同事发邮件了」。默认关闭，必须显式开。
+            if not TEAM_ENABLED:
+                print('TEAM_DISABLED 同事线已关闭（2026-12-07 用户指令）；'
+                      '确需发送时显式设置 MAIL_TEAM_ENABLED=1')
+                return 0
             # 2026-12-03 用户拍板：同事名单改为「周一 / 周四 + 距上次≥3 天」自动发送，
             # 不再每次都要 --i-approve-team（那会漏发）；频率闸门见 team_gate()。
             ok, why = team_gate(cfg)
@@ -490,6 +519,15 @@ def main(argv=None):
     if args.dry:
         print('DRY_OK %s %s' % (mode, json.dumps(counts, ensure_ascii=False)))
         return 0
+
+    # 2026-12-07 §5.164：禁发时段（北京 07:30–21:30 之外）一律不发，也不写已发状态。
+    _off, _why = off_hours()
+    if _off:
+        print(_why)
+        write_delivery(delivery_record(mode, 'skipped', _why, recipients,
+                                       snapshot=snapshot, counts=counts))
+        return 0
+
     if mode in ('daily', 'weekly'):
         ok, why = daily_gate(load_state(), snapshot, force=args.force, mode=mode)
         if not ok:

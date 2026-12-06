@@ -20,6 +20,7 @@
 #   现在：JSON 走文件参数，逻辑走独立文件，shell 里只剩判断和 curl。
 # ══════════════════════════════════════════════════════════════════════
 import json
+import os
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -30,7 +31,20 @@ def main(argv):
         return 1
 
     bj = timezone(timedelta(hours=8))
-    today = datetime.now(bj).date().isoformat()
+    # 测试钩子：WATCHDOG_NOW=2026-12-07T00:20:00+08:00 可模拟任意时刻（生产不设）
+    _ov = (os.environ.get("WATCHDOG_NOW") or "").strip()
+    now = datetime.fromisoformat(_ov) if _ov else datetime.now(bj)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=bj)
+    today = now.date().isoformat()
+
+    # ── 静默时段（2026-12-07 事故 §5.164）─────────────────────────────
+    # 看门狗按「北京自然日」判定，跨零点就认为「今天还没跑」→ 立刻补跑。
+    # 12-07 00:20 就是这样跑起来的，补跑完连带把日报/周报发到凌晨 01:00。
+    # 采集本身在半夜跑没有意义（上游也不发标），所以 06:30 前、21:00 后一律不补。
+    if now.hour < 6 or (now.hour == 6 and now.minute < 30) or now.hour >= 21:
+        print("QUIET_HOURS:" + now.strftime("%H:%M"))
+        return 0
 
     try:
         with open(argv[1], encoding="utf-8") as f:
