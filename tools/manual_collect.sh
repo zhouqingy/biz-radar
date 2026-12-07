@@ -85,14 +85,11 @@ PYEOF
       exit 6
     fi
   fi
-  run $PY gh_push_many.py "手动补采 $(date -u '+%Y-%m-%d %H:%M') UTC" \
-    ../biz-radar/data.items.js:data.items.js \
-    ../biz-radar/data.chunk-lead.js:data.chunk-lead.js \
-    ../biz-radar/data.chunk-rest.js:data.chunk-rest.js \
-    ../biz-radar/data.core.js:data.core.js \
-    ../biz-radar/data.changes.js:data.changes.js \
-    ../biz-radar/data.news.js:data.news.js || { log "❌ 推送失败"; exit 7; }
-  log "推送完成"
+  # 2026-12-07 §5.168：不能直接推本地分省库 —— 会覆盖掉 CI 那轮采到的条目。
+  # push_union.py 先拉远端分省库做并集（按 标题+日期 去重），再推 raw + data 包，
+  # 两个方向都不丢。它自己也跑 preflight、也检查 in_progress。
+  run $PY push_union.py || { log "❌ 推送失败"; exit 7; }
+  log "推送完成（并集口径：本地 ∪ 远端）"
 else
   log "未加 --push：数据只落本地，不推线上"
 fi
