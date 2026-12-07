@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """生成前端数据包 data.js"""
 import json, os, re, random, datetime, math
+import datetime as dt
 import sys
 from collections import Counter, defaultdict
 
@@ -1300,7 +1301,18 @@ print('海外动态 %d 条，切口分布：%s' % (len(overseas), ' · '.join('%
 #      数据其实已经更新了却显示没更新 —— 用户多次反馈“怎么还是 X 号的数据”根因在此。
 # 现在改为：updated = 真实构建时刻（用户关心的是“今天有没有跑”），
 #          dataAsOf = 源文件里的最新日期（溯源用，不影响展示）。
-_build_day = time.strftime('%Y-%m-%d')
+# ⚠ 2026-12-07 修：原来直接用 time.strftime，而 GitHub runner 是 UTC，
+#   于是页面上「更新于 2026-12-06 16:59」实际是北京 12-07 00:59 ——
+#   用户看到的是「昨天的」，每天差 8 小时，跨零点就成了「没更新」。
+#   现在一律按北京时间（UTC+8）取，页面显示的钟点 = 用户看表看到的钟点。
+_CN_TZ = dt.timezone(dt.timedelta(hours=8))
+
+
+def _cn_now():
+    return dt.datetime.now(_CN_TZ)
+
+
+_build_day = _cn_now().strftime('%Y-%m-%d')
 
 # ── dataAsOf 的取值来源（2026-11-04 再修一次）────────────────────────────
 # 上一版只看 raw/weekly、raw/early 两个目录的文件名日期。问题出在 metals/digest
@@ -1693,7 +1705,7 @@ print('新闻路由：政策 %d · 项目 %d · 动态归档 %d；精选 %d · �
 
 data = {
     'metals': {'updated': METALS[0]['date'] if METALS else '',
-               'at': time.strftime('%H:%M') if METALS else '',
+               'at': _cn_now().strftime('%H:%M') if METALS else '',
                'items': METALS},
     'partners': PARTNERS,
     'overseas': overseas,
@@ -1706,7 +1718,7 @@ data = {
     'meta': {
         # 页面展示用：真实构建时刻。用户判断“今天有没有更新”只看这个。
         'updated': _build_day,
-        'at': time.strftime('%H:%M'),
+        'at': _cn_now().strftime('%H:%M'),
         # 溯源用：**库内**最新公告日期（不是构建日，也不是 merged 中间产物）
         # ⚠ 2026-12-03 修：原来写 _latest_weekly，它来自 D（merged.json，含被过滤掉的
         #   条目）。于是出现 dataAsOf=12-02 而库里最新公告=12-01 的矛盾 ——
