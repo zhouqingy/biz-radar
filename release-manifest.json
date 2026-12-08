@@ -9,20 +9,20 @@
       "sha256": "8e3710f077697b22fe845b9b148ac9760bb4051b441703811c4d8549eaa8a632"
     },
     "data.changes.js": {
-      "bytes": 40924,
-      "sha256": "061121d619e9c7d49897ef076bf71a010f2f3e0b33d77962081cc361fb251078"
+      "bytes": 40007,
+      "sha256": "a3a1ae6214edb3ef6691247a7be200b8effda49e13bcc47b7471129b74058bb5"
     },
     "data.chunk-lead.js": {
       "bytes": 267278,
-      "sha256": "ef89662a0a20e70cad8c82a1c72c53c988d21e317beb3697ad914f016b7da90e"
+      "sha256": "da92aebd58004f440d13fcda0400a6974c43bbcb6b12a018db589caf00846550"
     },
     "data.chunk-rest.js": {
-      "bytes": 248519,
-      "sha256": "4a564d326aafb672b044639cff98314621928ff0e82c91f7d0d0aa45d854f062"
+      "bytes": 248983,
+      "sha256": "fc49ccd2613f5719d0345e71fcbf5c41b552432aac1ebcfe73dfc7ad3fff2b3a"
     },
     "data.core.js": {
       "bytes": 17762,
-      "sha256": "a7f1519509bd832e3fd392a682948ee31ecbb48f4c58b12167c010f09f8e5cdb"
+      "sha256": "dc65e30ca4de3ad4fbcac82e3fd2472a279908f409219ce1a511d5759668f057"
     },
     "data.entprobe.js": {
       "bytes": 1013545,
@@ -30,27 +30,27 @@
     },
     "data.graph.js": {
       "bytes": 330746,
-      "sha256": "87a1f24bebfaf1e2cf3c212bde7831a12f7da6bda4c67ce4cac3f72fb8885b03"
+      "sha256": "1b421cbe3713a6103fe34fd4334b0eeb727c8e406ee1f5ea878bbbeb64b52410"
     },
     "data.items.js": {
       "bytes": 29173,
-      "sha256": "c2fac3f842a1f0e20b005ca5e06db979075fd9fd907a416c24a6d6458850aafa"
+      "sha256": "1baa277bf5da33b443cade069c80d2a5dda96c980af8936be1f498ecc5e8856f"
     },
     "data.js": {
-      "bytes": 2367867,
-      "sha256": "206f014bf09491b6dd22bda08a299314982068c59c03f3254d7a81d93f50bf0f"
+      "bytes": 2377563,
+      "sha256": "4ea018b7ffcef8e46b395aed859a21eb047a1b20e5899329fda16ad6c1d9d57e"
     },
     "data.metalhist.js": {
       "bytes": 361634,
       "sha256": "956588133483b65e4f27470791fa6016009f2d9a1823e4975f58bf51ae0b79d6"
     },
     "data.news.js": {
-      "bytes": 554463,
-      "sha256": "1a96b3d070c765d491f5f93b9a2d53b06cfceb720d30d847079c0825db1e990c"
+      "bytes": 563437,
+      "sha256": "77e8f6826227fffdafcdd4bf60be50615d80bef4370fe65d64205df7bf373e6e"
     },
     "data.org.js": {
       "bytes": 820541,
-      "sha256": "43370d49d31b94f6e677cfb78c1ba05b2e020df845381f6a2f3fb6ab78d05085"
+      "sha256": "884921d72a21a8352eef3c951768a51451003b00ab800d768e0d84afcbf078d3"
     },
     "data.ovprofile.js": {
       "bytes": 57920,
@@ -58,7 +58,7 @@
     },
     "data.plan.js": {
       "bytes": 100506,
-      "sha256": "f27c4ace917bec46ae19b050cc8d64ef21227b811ef531f90332be14ce6da954"
+      "sha256": "193be72909da0afffcf146826ef756728c3e4e8e7c0dfc1b10af0450edd3dd54"
     },
     "data.policy.js": {
       "bytes": 33162,
@@ -73,14 +73,14 @@
       "sha256": "faca5312ff10424a03771421c8df043615f6d28981607db78d49caf4cffd04bb"
     },
     "index.html": {
-      "bytes": 866805,
-      "sha256": "1ec0fdf5d788b4d116129a10791d67b61551aae213fbab0effe5996581c0d374"
+      "bytes": 866826,
+      "sha256": "210982a4f98d5a45cbaefe76d53f5dbd1f82318ffbf0de6289974d2c6d8b98ef"
     }
   },
   "modules": {
     "changes": {
-      "asOf": "2026-12-04",
-      "libTotal": 746
+      "asOf": "2026-12-07",
+      "libTotal": 747
     },
     "digest": {
       "count": 21,
@@ -88,7 +88,7 @@
     },
     "health": {
       "errors": 0,
-      "generated": "2026-12-07 23:19",
+      "generated": "2026-12-08 09:03",
       "warnings": 2
     },
     "items": {
@@ -102,13 +102,13 @@
           "file": "data.chunk-lead.js"
         },
         {
-          "count": 338,
+          "count": 339,
           "file": "data.chunk-rest.js"
         }
       ],
-      "dataAsOf": "2026-12-04",
-      "latestItemDate": "2026-12-04",
-      "total": 746
+      "dataAsOf": "2026-12-07",
+      "latestItemDate": "2026-12-07",
+      "total": 747
     },
     "metals": {
       "count": 20,
@@ -122,21 +122,21 @@
       "updated": "2026-12-08"
     },
     "overseaFlash": {
-      "count": 194,
+      "count": 205,
       "latestDate": "2026-12-08",
       "leads": 33,
       "leadsLatest": "2026-12-08"
     },
     "plan": {
       "count": 153,
-      "gen": "2026-12-07"
+      "gen": "2026-12-08"
     }
   },
   "run": {
     "attempt": "1",
-    "baseSha": "8bbbe62e366c80d9b33884807322beb12d6cec7b",
-    "builtAt": "2026-12-07T23:19:15+00:00",
-    "id": "47937878228",
+    "baseSha": "75cc0cd7706d7b67c39a40c79ad962f380eaec7f",
+    "builtAt": "2026-12-08T09:03:27+00:00",
+    "id": "48018381983",
     "scope": "daily",
     "sourceHealth": "",
     "workflow": "商机雷达每日更新"
