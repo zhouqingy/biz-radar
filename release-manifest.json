@@ -9,20 +9,20 @@
       "sha256": "8e3710f077697b22fe845b9b148ac9760bb4051b441703811c4d8549eaa8a632"
     },
     "data.changes.js": {
-      "bytes": 40007,
-      "sha256": "a3f10f98d5e46d6152425da50742cbd425d79608c3a1b46b9da27f9eb23bf1a3"
+      "bytes": 40458,
+      "sha256": "ab4c4e1776e322e0252715dc7e59703acab876d58ab31a4d6b4dee4e813c5ef2"
     },
     "data.chunk-lead.js": {
       "bytes": 267278,
-      "sha256": "da92aebd58004f440d13fcda0400a6974c43bbcb6b12a018db589caf00846550"
+      "sha256": "bc531d69cb42d2dbb8df65d12e8f6341b55111cb0c5e3d81dcb27369489851a1"
     },
     "data.chunk-rest.js": {
-      "bytes": 248983,
-      "sha256": "fc49ccd2613f5719d0345e71fcbf5c41b552432aac1ebcfe73dfc7ad3fff2b3a"
+      "bytes": 249653,
+      "sha256": "d2ed507d88b6b024e50263f63976805a0f732f47b76de5e5cf80ac2e33e135c9"
     },
     "data.core.js": {
-      "bytes": 17749,
-      "sha256": "e9d98f8b5196dcada4d991534c626c9cc6abe0ae09d3ab6cfed6a50c05522be2"
+      "bytes": 17755,
+      "sha256": "a172f83f47e6ba8176323919176f38740aa42c651ff394d5914645bd72ee069b"
     },
     "data.entprobe.js": {
       "bytes": 1013545,
@@ -30,23 +30,23 @@
     },
     "data.graph.js": {
       "bytes": 330746,
-      "sha256": "8d35edeeedd742db12f031c6f7b37fdb09d3381f25531337ce7d2723ed257d51"
+      "sha256": "23fb263637c81ee9f46d43a1794d50aa022bbbc9d53aee98df9e88c25092ed43"
     },
     "data.items.js": {
       "bytes": 29173,
-      "sha256": "1baa277bf5da33b443cade069c80d2a5dda96c980af8936be1f498ecc5e8856f"
+      "sha256": "307c31c71fa7f29cb9c7b07f88f60c79b1108d6d2bc17146a8aba7d80790f5d4"
     },
     "data.js": {
-      "bytes": 2390443,
-      "sha256": "aaef4bd7ad54d4471d60750df33932be19b3e4f70b8803993e2c8dffd6c76b7a"
+      "bytes": 2400926,
+      "sha256": "c31b99acf1c0b519e3f8a0bfd6525ca703c68a1107096d8ac224595593fb8e36"
     },
     "data.metalhist.js": {
       "bytes": 361634,
       "sha256": "956588133483b65e4f27470791fa6016009f2d9a1823e4975f58bf51ae0b79d6"
     },
     "data.news.js": {
-      "bytes": 576541,
-      "sha256": "4027522d33c9979acded9e5593b14c865b6a217b9eb7ab112a802f319111a045"
+      "bytes": 586104,
+      "sha256": "9a055a0fa3c669792c2c80006fce33390a10f486de69b5739fb3d9a6cc2546ef"
     },
     "data.org.js": {
       "bytes": 820330,
@@ -74,13 +74,13 @@
     },
     "index.html": {
       "bytes": 866828,
-      "sha256": "f724e03fa531dd1863831913380b3454535a4f921a00c1ad72e192a635d14a6f"
+      "sha256": "bc5cecffc1e969fd848dae4a7dd3b5286717fe4133286b24dca25b0d02b8bf4f"
     }
   },
   "modules": {
     "changes": {
       "asOf": "2026-12-07",
-      "libTotal": 747
+      "libTotal": 748
     },
     "digest": {
       "count": 21,
@@ -88,7 +88,7 @@
     },
     "health": {
       "errors": 0,
-      "generated": "2026-12-10 00:36",
+      "generated": "2026-12-10 12:03",
       "warnings": 2
     },
     "items": {
@@ -102,13 +102,13 @@
           "file": "data.chunk-lead.js"
         },
         {
-          "count": 339,
+          "count": 340,
           "file": "data.chunk-rest.js"
         }
       ],
       "dataAsOf": "2026-12-07",
       "latestItemDate": "2026-12-07",
-      "total": 747
+      "total": 748
     },
     "metals": {
       "count": 20,
@@ -122,7 +122,7 @@
       "updated": "2026-12-10"
     },
     "overseaFlash": {
-      "count": 222,
+      "count": 233,
       "latestDate": "2026-12-10",
       "leads": 33,
       "leadsLatest": "2026-12-08"
@@ -134,9 +134,9 @@
   },
   "run": {
     "attempt": "1",
-    "baseSha": "bce2aa666f1c3f8432fc9aa9f180bb6970f1d6d9",
-    "builtAt": "2026-12-10T00:36:31+00:00",
-    "id": "48436091040",
+    "baseSha": "4c87ac7dbcd95a37066c3980c25de1a328888964",
+    "builtAt": "2026-12-10T12:03:31+00:00",
+    "id": "48534408942",
     "scope": "daily",
     "sourceHealth": "",
     "workflow": "商机雷达每日更新"

@@ -1,16 +1,16 @@
 {
  "date": "2026-12-10",
  "ci": {
-  "added": 145,
+  "added": 154,
   "failed": 3,
-  "rawAfter": 13554
+  "rawAfter": 13703
  },
- "rawNet": 145,
+ "rawNet": 154,
  "sandboxFresh": 0,
  "metaNew": 0,
  "metaAsOf": "2026-12-07",
  "verdict": "ok",
- "note": "正常：CI 新增 145 条",
+ "note": "正常：CI 新增 154 条",
  "lastSandbox": "2026-11-24",
  "daysSinceSandbox": 16,
  "hist": [
@@ -64,7 +64,7 @@
   },
   {
    "d": "2026-12-10",
-   "ci": 145,
+   "ci": 154,
    "sb": 0,
    "v": "ok"
   }
