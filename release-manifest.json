@@ -21,8 +21,8 @@
       "sha256": "1e3ea7f51b7b0e3e0ccb35c445273e0cddd0c4a399598886b97d864d062bb83f"
     },
     "data.core.js": {
-      "bytes": 18785,
-      "sha256": "a6ae380caf6996634cb6ea4462355b9960e404a897aec9962983558e8fbaaf26"
+      "bytes": 18787,
+      "sha256": "e99e8a8c3625ef17c68bf7df67e7311e04a35a15e147773422148452ec45d79b"
     },
     "data.entprobe.js": {
       "bytes": 1013545,
@@ -42,7 +42,7 @@
     },
     "data.metalhist.js": {
       "bytes": 361958,
-      "sha256": "96e40537aedbfaf9e62cb8a3c977933117ca16d636d22023b118e700c69109ea"
+      "sha256": "f403d9b4017d06158431cff025903d339887860cc513f736b0b6974244e7c7f2"
     },
     "data.news.js": {
       "bytes": 589052,
@@ -117,6 +117,7 @@
         "2026-12-10",
         "2026-12-11"
       ],
+      "historyExpect": "2026-12-11",
       "historyGenerated": "2026-12-11",
       "historyLatest": "2026-12-11",
       "historyStale": {
@@ -154,12 +155,12 @@
   },
   "run": {
     "attempt": "1",
-    "baseSha": "b940fad4e4f63301f4a52fe9629b962e6e1ce299",
-    "builtAt": "2026-12-11T04:23:03+00:00",
-    "id": "48712151897",
-    "scope": "digest",
-    "sourceHealth": "rival=success",
-    "workflow": "情报精选刷新（每周一）"
+    "baseSha": "71ca914a4157693c638d5673afa6037fc546bcbf",
+    "builtAt": "2026-12-11T04:32:46+00:00",
+    "id": "48713897928",
+    "scope": "metals",
+    "sourceHealth": "spot=success,history=success",
+    "workflow": "金属行情刷新（交易日）"
   },
   "schema": 1
 }
