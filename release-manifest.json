@@ -21,8 +21,8 @@
       "sha256": "106e5c343855994f6340c87917893da92dfb7011ae4abfbfe3972c42e602345f"
     },
     "data.core.js": {
-      "bytes": 17763,
-      "sha256": "06ec10671923f7d6656ecaff87955fcd97ba5c2985bd309b80ac3c0e07138fbc"
+      "bytes": 17764,
+      "sha256": "8a65d70e73faef8df7369dee7e92ef5009081c89053ca6101a99887bdd05cbcf"
     },
     "data.entprobe.js": {
       "bytes": 1013545,
@@ -41,8 +41,8 @@
       "sha256": "58307667ac6de9b7392e3e0756cbbc69c4ba34e6b4adfc96a32a4899a84ee5d5"
     },
     "data.metalhist.js": {
-      "bytes": 361634,
-      "sha256": "956588133483b65e4f27470791fa6016009f2d9a1823e4975f58bf51ae0b79d6"
+      "bytes": 361958,
+      "sha256": "96e40537aedbfaf9e62cb8a3c977933117ca16d636d22023b118e700c69109ea"
     },
     "data.news.js": {
       "bytes": 589574,
@@ -114,11 +114,31 @@
       "count": 20,
       "historyCount": 20,
       "historyEnds": [
-        "2026-12-03"
+        "2026-12-10",
+        "2026-12-11"
       ],
-      "historyGenerated": "2026-12-03",
-      "historyLatest": "2026-12-03",
-      "historyStale": {},
+      "historyGenerated": "2026-12-11",
+      "historyLatest": "2026-12-11",
+      "historyStale": {
+        "AG": "2026-12-10",
+        "AL": "2026-12-10",
+        "AO": "2026-12-10",
+        "CU": "2026-12-10",
+        "FU": "2026-12-10",
+        "HC": "2026-12-10",
+        "I": "2026-12-10",
+        "J": "2026-12-10",
+        "JM": "2026-12-10",
+        "LC": "2026-12-10",
+        "NI": "2026-12-10",
+        "PB": "2026-12-10",
+        "PS": "2026-12-10",
+        "RB": "2026-12-10",
+        "SI": "2026-12-10",
+        "SN": "2026-12-10",
+        "SS": "2026-12-10",
+        "ZN": "2026-12-10"
+      },
       "updated": "2026-12-11"
     },
     "overseaFlash": {
@@ -134,12 +154,12 @@
   },
   "run": {
     "attempt": "1",
-    "baseSha": "6065f7461c6244969f9034a8a0d584f3f6bf988c",
-    "builtAt": "2026-12-11T03:28:01+00:00",
-    "id": "48705161727",
-    "scope": "digest",
-    "sourceHealth": "rival=success",
-    "workflow": "情报精选刷新（每周一）"
+    "baseSha": "0f7aea1fd4bc93112d0aa021c8b6f166a45c3742",
+    "builtAt": "2026-12-11T03:31:52+00:00",
+    "id": "48706336019",
+    "scope": "metals",
+    "sourceHealth": "spot=success,history=success",
+    "workflow": "金属行情刷新（交易日）"
   },
   "schema": 1
 }
