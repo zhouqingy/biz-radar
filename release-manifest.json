@@ -37,16 +37,16 @@
       "sha256": "337858ba89ad2661ecbe6e95a0b19bbcb16297274160e6ebed1b5b423b99d189"
     },
     "data.js": {
-      "bytes": 2403838,
-      "sha256": "a1ad07ae9f26185a2b6eb8719b5a6fe6c34bcdb5b5a94aa9365cd5c6e5e5b171"
+      "bytes": 2405029,
+      "sha256": "58307667ac6de9b7392e3e0756cbbc69c4ba34e6b4adfc96a32a4899a84ee5d5"
     },
     "data.metalhist.js": {
       "bytes": 361634,
       "sha256": "956588133483b65e4f27470791fa6016009f2d9a1823e4975f58bf51ae0b79d6"
     },
     "data.news.js": {
-      "bytes": 588383,
-      "sha256": "7e9ac1da3a7f2e372c53dc61d6b43cd71efe925ca1aede36de8cc7965f35f667"
+      "bytes": 589574,
+      "sha256": "428dc9dd5526e4b6476655bab0c9adfe1c24ab78a665805c8d958b9fa93bd990"
     },
     "data.org.js": {
       "bytes": 820330,
@@ -83,8 +83,8 @@
       "libTotal": 749
     },
     "digest": {
-      "count": 21,
-      "updated": "2026-12-07 11:58"
+      "count": 25,
+      "updated": "2026-12-11 03:28"
     },
     "health": {
       "errors": 0,
@@ -134,12 +134,12 @@
   },
   "run": {
     "attempt": "1",
-    "baseSha": "a1d6c19104ad9374572fb33021fb7f55c230b4da",
-    "builtAt": "2026-12-11T00:39:53+00:00",
-    "id": "48678066697",
-    "scope": "daily",
-    "sourceHealth": "",
-    "workflow": "商机雷达每日更新"
+    "baseSha": "6065f7461c6244969f9034a8a0d584f3f6bf988c",
+    "builtAt": "2026-12-11T03:28:01+00:00",
+    "id": "48705161727",
+    "scope": "digest",
+    "sourceHealth": "rival=success",
+    "workflow": "情报精选刷新（每周一）"
   },
   "schema": 1
 }
