@@ -331,8 +331,20 @@ def build(args):
         m = current.get('metals') or {}
         if m.get('updated') != expected:
             errors.append('当日行情不是 %s：%s（可能回退了缓存）' % (expected, m.get('updated')))
-        if m.get('historyEnds') != [expected]:
-            errors.append('历史行情端点未统一到 %s：%s' % (expected, m.get('historyEnds')))
+        # 2026-12-11 §5.170：原判据要求**全部品种端点都等于今天**，一个品种晚一天就整轮判红。
+        #   新浪各品种日 K 落库时间不同（实测 18 个到 12-11、2 个仍 12-10），
+        #   结果是 #45~#50 连续 6 轮全红、页面行情一直停在 12-03。
+        #   与 metrics() 同口径改为「只允许滞后 1 个交易日」：
+        #   最新端点必须是今天或昨天的下一个交易日，且没有品种落后超过 1 个交易日。
+        _ends = m.get('historyEnds') or []
+        _stale = m.get('historyStale') or {}
+        _newest = _ends[-1] if _ends else ''
+        if not _newest or _newest not in (expected,):
+            errors.append('历史行情最新端点不是 %s：%s' % (expected, _ends))
+        _lag = sorted({(date_of(_newest) - date_of(v)).days
+                       for v in _stale.values() if date_of(v) and date_of(_newest)})
+        if _lag and _lag[-1] > 1:
+            errors.append('历史行情有品种滞后 %d 天（上限 1）：%s' % (_lag[-1], _stale))
     if args.scope == 'daily':
         if int((current.get('items') or {}).get('total') or 0) <= 0:
             errors.append('①库为空')
