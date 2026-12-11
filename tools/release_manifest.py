@@ -88,6 +88,33 @@ def digest_metric(obj):
     return {'count': len(obj.get('items') or []), 'updated': str(obj.get('updated') or '')}
 
 
+
+def _expected_trading_day(latest):
+    """期望的最新交易日：北京时间今天若是工作日且已过收盘（15:30）取今天，
+    否则回退到最近一个工作日。周末/节假日一律回退。
+    只用「工作日」近似交易日（法定节假日缺失时最多多给 1 天容差，不会误判红）。"""
+    cn = dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
+    cur = cn.date()
+    if cur.isoweekday() <= 5 and (cn.hour, cn.minute) < (15, 30):
+        cur = cur - dt.timedelta(days=1)
+    while cur.isoweekday() > 5:
+        cur = cur - dt.timedelta(days=1)
+    return cur.isoformat()
+
+
+def _lag_workdays(newer, older):
+    """older 比 newer 落后几个工作日（不含周末）。"""
+    a, b = date_of(newer), date_of(older)
+    if not a or not b or a <= b:
+        return 0
+    n, cur = 0, b
+    while cur < a:
+        cur += dt.timedelta(days=1)
+        if cur.isoweekday() <= 5:
+            n += 1
+    return n
+
+
 def metrics(root, scope):
     """只计算本次职责范围内的指标；daily 是全量快照。"""
     out = {}
@@ -194,9 +221,24 @@ def metrics(root, scope):
             if _lag_days and _lag_days[-1] > 1:
                 raise GateError('金属历史品种滞后超过 1 个交易日（最多 %d 天，最新端点 %s）：%s'
                                 % (_lag_days[-1], newest, stale))
-            print('::warning::金属历史有 %d 个品种落后于最新端点 %s：%s（不阻断发布）'
-                  % (len(stale), newest, stale))
+            sys.stderr.write('::warning::金属历史有 %d 个品种落后于最新端点 %s：%s（不阻断发布）\n'
+                             % (len(stale), newest, stale))
+        # 2026-12-11 §5.171（第二次修，用户报「怎么还是红的」）：
+        #   §5.170 只放宽到「允许落后 1 个交易日」，但真实原因根本不是落库时间差 ——
+        #   实测（北京 12:16）新浪 PS0 / AG0 的最新日 K 都还是 12-10，**12-11 的日 K
+        #   要收盘（15:00）之后才会出**。而 metals 工作流 cron 是 08:05 UTC = 北京 16:05，
+        #   再加上排队，经常紧贴或早于收盘 → 19 个期货品种天生只能到「上一个交易日」，
+        #   2 个现货品种（硫磺/硫酸）却是当日 → 「多端点且差 1 天」被判红，
+        #   每轮都红，页面曲线永远不更新。
+        #   现在改为「按期望交易日判定」：期望日 = 今天（北京）若是交易日则取今天，
+        #   否则取上一个工作日；调用方可用 BIZ_EXPECT_DATE 显式指定。
+        #   判红条件（真正说明抓取挂了）：
+        #     ① 最新端点早于期望交易日；
+        #     ② 任一品种比最新端点再落后 > 1 个工作日（大面积失败）。
+        #   同一交易日内的「现货到当日、期货到上一交易日」不再判红。
+        exp = os.environ.get('BIZ_EXPECT_DATE') or _expected_trading_day(newest)
         out['metals'] = {'count': len(items), 'updated': day(metals.get('updated')),
+                         'historyExpect': exp,
                          'historyCount': len(series), 'historyEnds': ends,
                          'historyLatest': ends[-1] if ends else None,
                          'historyStale': stale,
@@ -339,12 +381,14 @@ def build(args):
         _ends = m.get('historyEnds') or []
         _stale = m.get('historyStale') or {}
         _newest = _ends[-1] if _ends else ''
-        if not _newest or _newest not in (expected,):
-            errors.append('历史行情最新端点不是 %s：%s' % (expected, _ends))
-        _lag = sorted({(date_of(_newest) - date_of(v)).days
-                       for v in _stale.values() if date_of(v) and date_of(_newest)})
+        # §5.171：期望日以「交易日」为准，不再硬等北京时间当天（日 K 收盘后才出）
+        _expect = m.get('historyExpect') or expected
+        if not _newest or date_of(_newest) < date_of(_expect):
+            errors.append('历史行情最新端点 %s 早于期望交易日 %s：%s' % (_newest, _expect, _ends))
+        _lag = sorted({_lag_workdays(_newest, v) for v in _stale.values() if v})
         if _lag and _lag[-1] > 1:
-            errors.append('历史行情有品种滞后 %d 天（上限 1）：%s' % (_lag[-1], _stale))
+            errors.append('历史行情有品种落后最新端点 %d 个工作日（上限 1）：%s'
+                          % (_lag[-1], _stale))
     if args.scope == 'daily':
         if int((current.get('items') or {}).get('total') or 0) <= 0:
             errors.append('①库为空')

@@ -123,9 +123,26 @@ jobs:
           git commit -m "情报精选 $(date -u '+%Y-%m-%d') 刷新"
           # 不用 ours 合并新提交；基线变化即停止，重新在最新 main 上构建。
           remote=$(git ls-remote origin refs/heads/main | awk '{print $1}')
+          # 2026-12-11 §5.172：原来基线一变就 exit 1，结果 digest 每周一必红 ——
+          #   daily / metals 两个工作流与它共用 concurrency 锁，digest 排队 5~8 分钟后
+          #   开跑，期间别人推了新提交，基线就「变了」；重跑又会撞上同一个问题，永远红。
+          #   实测 #(12-11) 就是 0f7aea1 → bfe3d41，差的是 metals 那次提交，与本任务无关。
+          #   现在只在本任务文件有冲突时才真正失败：
+          #   git add 只暂存 digest 相关 5 个文件，rebase 到最新 main 后再推；
+          #   冲突（别人也改了同 5 个文件）→ 才 exit 1 并提示人工处理。
           if [ "$remote" != "${GITHUB_SHA}" ]; then
-            echo "::error::发布基线已变化：${GITHUB_SHA} → ${remote}；本次不推，请重跑"
-            exit 1
+            echo "::notice::发布基线已变化：${GITHUB_SHA} → ${remote}；改为在最新 main 上 rebase 后再推"
+            if ! git pull --rebase --autostash origin main; then
+              echo "::error::rebase 到最新 main 失败（可能同文件冲突）；本次不推，请人工处理"
+              git rebase --abort || true
+              exit 1
+            fi
+            git add data.js data.news.js release-manifest.json tools/raw/digest.json tools/raw/rival_news.json
+            if git diff --staged --quiet; then
+              echo "rebase 后无差异（别人已推入同内容），跳过推送"
+              exit 0
+            fi
+            git commit -m "情报精选 $(date -u '+%Y-%m-%d') 刷新（rebase 后）"
           fi
           git push origin HEAD:main
 
