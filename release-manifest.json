@@ -9,20 +9,20 @@
       "sha256": "8e3710f077697b22fe845b9b148ac9760bb4051b441703811c4d8549eaa8a632"
     },
     "data.changes.js": {
-      "bytes": 38728,
-      "sha256": "00e68387f83107017599394909fe89937a642814a8873640b7ab5bf50e4101d0"
+      "bytes": 36579,
+      "sha256": "37428a38e7b725523460fc6bf3eaddb3bd12e81c9a0e5dc9b324eeba19747292"
     },
     "data.chunk-lead.js": {
-      "bytes": 357549,
-      "sha256": "db690ab386a8d5a254a13c30749bb430dfa4525fd7aa956548b1d663c777dd2c"
+      "bytes": 267631,
+      "sha256": "b32054d6105a04392d54fd776e02d52ca73fd073e94151d1898891f1a6a9b5b5"
     },
     "data.chunk-rest.js": {
-      "bytes": 272264,
-      "sha256": "1e3ea7f51b7b0e3e0ccb35c445273e0cddd0c4a399598886b97d864d062bb83f"
+      "bytes": 250691,
+      "sha256": "aaa199a20389b86cd464df9bd9516b5ba6e9ef772e84772a01b11d55cb77e350"
     },
     "data.core.js": {
-      "bytes": 18787,
-      "sha256": "e99e8a8c3625ef17c68bf7df67e7311e04a35a15e147773422148452ec45d79b"
+      "bytes": 17764,
+      "sha256": "ce91e107efcb7adcbfdb16fe899362c91523f27fe28806a5af55199208cdece4"
     },
     "data.entprobe.js": {
       "bytes": 1013545,
@@ -30,23 +30,23 @@
     },
     "data.graph.js": {
       "bytes": 330746,
-      "sha256": "ac074070670fc5cc10a5aea60adbd273a9ec9c0a7b5263855c4a88c4e089dec8"
+      "sha256": "8c1598d2cf2eea6d0181652369808bd919328cc6e27c9b4c8e2c66794d0ee81d"
     },
     "data.items.js": {
-      "bytes": 28489,
-      "sha256": "f357b43df7565dce8b6142264d5b682264db03a498eda403040fb23438a44026"
+      "bytes": 29441,
+      "sha256": "b2999f5b9dfe7624d1d8f57d8d1e75c4203b41215d41bf0db9573b1d68edc826"
     },
     "data.js": {
-      "bytes": 2404507,
-      "sha256": "e2432264451ea4bec788c95e22289f8d597dd2fc444e95128798a2a6e096b59d"
+      "bytes": 2382123,
+      "sha256": "24d0e307076edf963a5b9de06d32159ff81d28af137d56256dfe362e21881e04"
     },
     "data.metalhist.js": {
       "bytes": 361958,
       "sha256": "f403d9b4017d06158431cff025903d339887860cc513f736b0b6974244e7c7f2"
     },
     "data.news.js": {
-      "bytes": 589052,
-      "sha256": "d4f7f86a20d437e477ea526dd54a371f6fef39dae2c2b3446ee6016e8d180858"
+      "bytes": 564830,
+      "sha256": "43bd8c9f8c5e731486a1a6a45849425242460a62bde763476713fcf01b173ec0"
     },
     "data.org.js": {
       "bytes": 820330,
@@ -73,14 +73,14 @@
       "sha256": "faca5312ff10424a03771421c8df043615f6d28981607db78d49caf4cffd04bb"
     },
     "index.html": {
-      "bytes": 866828,
-      "sha256": "ed612c6602087cb0b90d6296a607de24e8e6522d492300871ada0c78f95a47df"
+      "bytes": 866825,
+      "sha256": "d90ffd187ca209b46d6a4a44ab526e91c3d90b33896d8e23432e4ed29a8eaa93"
     }
   },
   "modules": {
     "changes": {
       "asOf": "2026-12-10",
-      "libTotal": 749
+      "libTotal": 751
     },
     "digest": {
       "count": 23,
@@ -88,7 +88,7 @@
     },
     "health": {
       "errors": 0,
-      "generated": "2026-12-11 00:39",
+      "generated": "2026-12-11 12:48",
       "warnings": 2
     },
     "items": {
@@ -102,13 +102,13 @@
           "file": "data.chunk-lead.js"
         },
         {
-          "count": 340,
+          "count": 342,
           "file": "data.chunk-rest.js"
         }
       ],
       "dataAsOf": "2026-12-10",
       "latestItemDate": "2026-12-10",
-      "total": 749
+      "total": 751
     },
     "metals": {
       "count": 20,
@@ -143,10 +143,10 @@
       "updated": "2026-12-11"
     },
     "overseaFlash": {
-      "count": 237,
+      "count": 178,
       "latestDate": "2026-12-11",
-      "leads": 33,
-      "leadsLatest": "2026-12-08"
+      "leads": 30,
+      "leadsLatest": "2026-12-11"
     },
     "plan": {
       "count": 153,
@@ -155,12 +155,12 @@
   },
   "run": {
     "attempt": "1",
-    "baseSha": "71ca914a4157693c638d5673afa6037fc546bcbf",
-    "builtAt": "2026-12-11T04:32:46+00:00",
-    "id": "48713897928",
-    "scope": "metals",
-    "sourceHealth": "spot=success,history=success",
-    "workflow": "金属行情刷新（交易日）"
+    "baseSha": "730886f78f7daa311d14a9b00e9c4d5b0187ce83",
+    "builtAt": "2026-12-11T12:48:08+00:00",
+    "id": "48779486783",
+    "scope": "daily",
+    "sourceHealth": "",
+    "workflow": "商机雷达每日更新"
   },
   "schema": 1
 }
