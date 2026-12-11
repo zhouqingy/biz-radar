@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-11 03:28",
- "n_src": 18,
+ "updated": "2026-12-11 04:23",
+ "n_src": 16,
  "items": [
   {
    "t": "环球时报：中国能建浙江院牵头联合体中标中海油绍兴诸暨燃气-蒸汽联合循环发电项目",
@@ -160,15 +160,6 @@
    "url": "http://www.zepdi.ceec.net.cn/art/2026/10/12/art_17582_2528858.html",
    "d": "2026-10-12",
    "src": "中国能源建设集团浙江省电力设计院有限公司（中国能建浙江院）",
-   "srcKind": "官网",
-   "tag": "开工投产",
-   "level": "A"
-  },
-  {
-   "t": "2026-10-08 华新莫桑比克栋多日产3000吨水泥窑线项目投产",
-   "url": "http://www.huaxincem.com/view/7065.html",
-   "d": "2026-10-08",
-   "src": "华新水泥股份有限公司（水泥出海·中亚/非洲）",
    "srcKind": "官网",
    "tag": "开工投产",
    "level": "A"
@@ -642,33 +633,6 @@
    "level": "A"
   },
   {
-   "t": "关于收到“金安区乡镇污水处理设施建设及运行EPC+O项目”中标通知书的公告",
-   "url": "https://www.gzep.com.cn/display.php?id=507",
-   "d": "",
-   "src": "中节能国祯工程有限公司",
-   "srcKind": "官网",
-   "tag": "中标签约",
-   "level": "A"
-  },
-  {
-   "t": "预中标蒙城县主城区污水厂网一体化PPP项目公告",
-   "url": "https://www.gzep.com.cn/display.php?id=293",
-   "d": "",
-   "src": "中节能国祯工程有限公司",
-   "srcKind": "官网",
-   "tag": "中标签约",
-   "level": "A"
-  },
-  {
-   "t": "关于收到合肥市胡大郢污水处理厂PPP项目中标通知书的公告",
-   "url": "https://www.gzep.com.cn/display.php?id=296",
-   "d": "",
-   "src": "中节能国祯工程有限公司",
-   "srcKind": "官网",
-   "tag": "中标签约",
-   "level": "A"
-  },
-  {
    "t": "宁夏中卫并网光伏电站",
    "url": "https://www.enfi.com.cn/ppef/jdxm/201711/t20171116_23194.html",
    "d": "",
@@ -684,51 +648,6 @@
    "src": "昆明有色冶金设计研究院股份有限公司",
    "srcKind": "官网",
    "tag": "开工投产",
-   "level": "A"
-  },
-  {
-   "t": "北京京城环保股份有限公司（原北京机电院高技术股份有限公司）拥有环境工程总承包及项目管理甲级资质。提供生活垃圾综合处置、危险废物处置、污泥处置、污水处理、餐厨垃圾处置、环保生物技术、废旧金属拆解及资源化利用等领域工程项目的设计、采购、施工、试运行（竣工...",
-   "url": "https://www.bmei.com/index.php/Engineering",
-   "d": "",
-   "src": "北京京城环保股份有限公司",
-   "srcKind": "官网",
-   "tag": "政策资质",
-   "level": "A"
-  },
-  {
-   "t": "赋能皖江绿能发展 京城环保中标合肥热电项目",
-   "url": "https://www.bmei.com/index.php/News/newsArt/id/2357",
-   "d": "",
-   "src": "北京京城环保股份有限公司",
-   "srcKind": "官网",
-   "tag": "中标签约",
-   "level": "A"
-  },
-  {
-   "t": "逆势突围！京城环保中标密云污泥处置运营项目",
-   "url": "https://www.bmei.com/index.php/News/newsArt/id/2353",
-   "d": "",
-   "src": "北京京城环保股份有限公司",
-   "srcKind": "官网",
-   "tag": "中标签约",
-   "level": "A"
-  },
-  {
-   "t": "扬帆启新 绿动三江 京城环保中标玉树生态工程",
-   "url": "https://www.bmei.com/index.php/News/newsArt/id/2324",
-   "d": "",
-   "src": "北京京城环保股份有限公司",
-   "srcKind": "官网",
-   "tag": "中标签约",
-   "level": "A"
-  },
-  {
-   "t": "喜报！京城环保中标太原医疗废物处置项目智慧赋能三晋生态安全",
-   "url": "https://www.bmei.com/index.php/News/newsArt/id/2305",
-   "d": "",
-   "src": "北京京城环保股份有限公司",
-   "srcKind": "官网",
-   "tag": "中标签约",
    "level": "A"
   },
   {
@@ -819,15 +738,6 @@
    "src": "山东电力建设第三工程有限公司",
    "srcKind": "官网",
    "tag": "中标签约",
-   "level": "A"
-  },
-  {
-   "t": "铁前理化检测区域优化项目冶金实验室除尘及通风设备PC总承包[招标公告]",
-   "url": "https://www.baohuabidding.cn/shbhgjzb/jyxx/018001/018001001/018001001002/20261210/30946b40-6aba-4dcc-a758-c1596b7dd3e8.html",
-   "d": "",
-   "src": "中国二十冶集团有限公司",
-   "srcKind": "官网",
-   "tag": "行业动向",
    "level": "A"
   },
   {
