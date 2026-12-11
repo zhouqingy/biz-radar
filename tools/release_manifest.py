@@ -179,9 +179,21 @@ def metrics(root, scope):
                 raise GateError('金属历史端点不一致：%s；品种明细：%s' % (ends, '、'.join(detail)))
             stale = {code: day(v.get('end')) for code, v in series.items()
                      if day(v.get('end')) != newest}
-            if len(stale) > MAX_STALE_SYMBOLS:
-                raise GateError('金属历史落后品种过多（%d 个 > 上限 %d）：%s'
-                                % (len(stale), MAX_STALE_SYMBOLS, stale))
+            # 2026-12-11 修（§5.170）：原判据「落后品种 > 3 个就整轮判红」与它自己的
+            #   设计目的相反 —— 判红的后果是**一个品种都不发布**，页面永远停在旧日期。
+            #   实测 #45~#49 连续 5 轮全红（12-04、12-07、12-08、12-09、12-11），
+            #   页面上行情一直停在 12-03，就是这么来的。
+            #   真正该判红的是「端点整体没前进」（数据没抓到）—— 那已由上面的
+            #   MAX_STALE_DAYS 与「多个不同端点」两项覆盖。
+            #   真正说明「抓取失败」的是：**落后的品种，其日期比最新端点还早一天以上**。
+            #   （新浪各品种落库时间不同，同日不同时刻批次里 17 个停 12-10、2 个到 12-11
+            #     是常态；那种情况一滞后就判红，等于永远发不出去。）
+            #   所以判据改为「滞后天数」：只有落后品种的日期 < 最新端点前一交易日，才判红。
+            _lag_days = sorted({(date_of(newest) - date_of(v)).days
+                                for v in stale.values() if date_of(v) and date_of(newest)})
+            if _lag_days and _lag_days[-1] > 1:
+                raise GateError('金属历史品种滞后超过 1 个交易日（最多 %d 天，最新端点 %s）：%s'
+                                % (_lag_days[-1], newest, stale))
             print('::warning::金属历史有 %d 个品种落后于最新端点 %s：%s（不阻断发布）'
                   % (len(stale), newest, stale))
         out['metals'] = {'count': len(items), 'updated': day(metals.get('updated')),
