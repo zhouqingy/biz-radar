@@ -145,11 +145,25 @@ jobs:
           fi
           git commit -m "金属行情 $(date -u '+%Y-%m-%d') 收盘更新"
 
-          # 本流程已无 build_web 副作用。若基线变化，明确停止，不用 ours 覆盖新提交。
+          # 本流程已无 build_web 副作用。
+          # 2026-12-11 §5.172：原来基线一变就 exit 1，digest 刚推完就轮到这里，
+          #   排队期间 main 前进 → 必红（#52 实测 b940fad → 9d66c6b）。
+          #   改为只暂存本任务 6 个文件、rebase 到最新 main 后再推，冲突才失败。
           remote=$(git ls-remote origin refs/heads/main | awk '{print $1}')
           if [ "$remote" != "${GITHUB_SHA}" ]; then
-            echo "::error::发布基线已变化：${GITHUB_SHA} → ${remote}；本次不推，请重跑"
-            exit 1
+            echo "::notice::发布基线已变化：${GITHUB_SHA} → ${remote}；改为在最新 main 上 rebase 后再推"
+            if ! git pull --rebase --autostash origin main; then
+              echo "::error::rebase 到最新 main 失败（可能同文件冲突）；本次不推，请人工处理"
+              git rebase --abort || true
+              exit 1
+            fi
+            git add data.metalhist.js data.core.js release-manifest.json \
+                    tools/raw/metals_cache.json tools/raw/spot_cache.json tools/raw/spot_hist.json
+            if git diff --staged --quiet; then
+              echo "rebase 后无差异（别人已推入同内容），跳过推送"
+              exit 0
+            fi
+            git commit -m "金属行情 $(date -u '+%Y-%m-%d') 收盘更新（rebase 后）"
           fi
           git push origin HEAD:main
 
