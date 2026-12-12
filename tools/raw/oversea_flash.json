@@ -1,12 +1,57 @@
 {
- "updated": "2026-12-11 12:33",
- "n": 178,
+ "updated": "2026-12-12 00:46",
+ "n": 182,
  "classifier": "94a59cef",
  "leadQc": {
   "leads": 30,
-  "ratio": 0.169
+  "ratio": 0.164
  },
  "items": [
+  {
+   "title": "中国海油与中国石化联合体中标巴西Jade盐下区块",
+   "url": "https://news.goalfore.cn/latest/detail/111426.html",
+   "summary": "本轮共推出13个勘探区块、7个签约，累计签约金额5.3046亿雷亚尔。 本次招标是巴西盐下区域出让区块规模最大的一次，共推出13个勘探区块，覆盖坎波斯、桑托斯两大核心油气盆地，最终7个区块成功签约，累计签约金额达5.3046亿巴西雷亚尔，项目总投资额达7.7842亿巴西雷亚尔。",
+   "date": "2026-12-12",
+   "datetime": "2026-12-12 00:00",
+   "src": "国复咨询",
+   "kw": "autoE:国复咨询",
+   "sc": 4,
+   "tier": "E",
+   "tierwhy": "企业动向：签约（石化）",
+   "sem": "KEEP",
+   "semwhy": "E档（企业海外动向，主档未过）",
+   "chan": "autoE"
+  },
+  {
+   "title": "CDC计划在墨尔本郊外建设480MW数据中心园区",
+   "url": "https://news.goalfore.cn/latest/detail/111438.html",
+   "summary": "澳大利亚数据中心运营商CDC计划在维多利亚州Moorabool建设480MW数据中心园区，含两座单层建筑，占地40公顷、毗邻现有输电设施，采用闭式循环冷却，项目由其从HyperDC收购。 CDC计划在澳大利亚墨尔本郊外开发一座新的480MW数据中心园区。",
+   "date": "2026-12-12",
+   "datetime": "2026-12-12 00:00",
+   "src": "国复咨询",
+   "kw": "auto:国复咨询",
+   "sc": 6,
+   "tier": "A",
+   "tierwhy": "业务层级=datactr（备案口径未覆盖）",
+   "sem": "KEEP",
+   "semwhy": "未命中已启用的过滤规则",
+   "chan": "auto"
+  },
+  {
+   "title": "【SMM煤炭快讯】PLN计划到2034年将燃煤发电装机占比降至34%",
+   "url": "https://news.smm.cn/live/detail/QO2CG3RIQF24YQE3CKTJGTUAETZYRQHCXWD2BNY",
+   "summary": "【SMM煤炭快讯】PLN计划到2034年将燃煤发电装机占比降至34%\\n\\n印尼国家电力公司PLN总裁Suroso Isnandar表示，PLN计划将燃煤电厂在全国发电装机容量中的占比从2026年10月的52%降至2034年的34%。",
+   "date": "2026-12-12",
+   "datetime": "2026-12-12 00:00",
+   "src": "SMM上海有色网",
+   "kw": "auto:SMM上海有色网",
+   "sc": 6,
+   "tier": "A",
+   "tierwhy": "业务层级=selfplant（备案口径未覆盖）",
+   "sem": "KEEP",
+   "semwhy": "未命中已启用的过滤规则",
+   "chan": "auto"
+  },
   {
    "title": "新疆铁路签约27年协议运量",
    "url": "https://news.mysteel.com/a/26121108/8803EE00D22CD3DB.html",
@@ -182,6 +227,21 @@
    "sc": 4,
    "tier": "E",
    "tierwhy": "企业动向：投产（钢铁、工厂）",
+   "sem": "KEEP",
+   "semwhy": "E档（企业海外动向，主档未过）",
+   "chan": "autoE"
+  },
+  {
+   "title": "德国Trench集团拟在土耳其投资逾4000万欧元新建高压套管工厂",
+   "url": "https://news.goalfore.cn/latest/detail/111406.html",
+   "summary": "2026年12月10日，德国Trench集团宣布投资超4000万欧元，在土耳其安卡拉附近新建干式高压套管工厂。 项目计划2027年中投产，初期生产170千伏及以下产品，2028年起实现全范围制造，到2031年规划年产套管4000至5000支。",
+   "date": "2026-12-11",
+   "datetime": "2026-12-11 00:00",
+   "src": "国复咨询",
+   "kw": "autoE:国复咨询",
+   "sc": 4,
+   "tier": "E",
+   "tierwhy": "企业动向：投产（工厂）",
    "sem": "KEEP",
    "semwhy": "E档（企业海外动向，主档未过）",
    "chan": "autoE"
