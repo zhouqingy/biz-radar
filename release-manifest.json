@@ -10,7 +10,7 @@
     },
     "data.changes.js": {
       "bytes": 36129,
-      "sha256": "9cb585a47bcde7a6e8fa13be26f2271e93f37b4bf12b46f68be74ee875ba60f6"
+      "sha256": "46c28f3ace1d7f09ea968a09835c9669738a50d82f8fe5afe3135cd97338a99b"
     },
     "data.chunk-lead.js": {
       "bytes": 267830,
@@ -21,8 +21,8 @@
       "sha256": "e7b050eedfef5b51420586f1e22967427120f24a04fa4a164b3d3e7ee9e4c903"
     },
     "data.core.js": {
-      "bytes": 17764,
-      "sha256": "90bd56bfec28be3f41f92ba7cc50f7aba50a04d06751bbc6856c34e436c08bdf"
+      "bytes": 17762,
+      "sha256": "1fae921db5f28428c8b581c8a5422e9a6bc6c0be861512cec7c0fd2ea6a94d32"
     },
     "data.entprobe.js": {
       "bytes": 1013545,
@@ -30,23 +30,23 @@
     },
     "data.graph.js": {
       "bytes": 331702,
-      "sha256": "ff2a89aac4fac293d50b3b426775a2e06bf32d6d3ec8255c84cf290d11b0e96f"
+      "sha256": "027781fa555c8266156e0771f32f1cf7c741c5b47b144783e42c898b69b5e1ae"
     },
     "data.items.js": {
       "bytes": 29441,
       "sha256": "0de09e1ede016483d9170a947e09916461ca773863807d82a7a82c975ccc866d"
     },
     "data.js": {
-      "bytes": 2385579,
-      "sha256": "fc5562509e86a97ea85d49f8671756cbc4f9650747561ee866fbf4ecb79044a0"
+      "bytes": 2387476,
+      "sha256": "22b34c00b93f82d77f61e975f7d4b132983c546f14e0ee892573243034674d5f"
     },
     "data.metalhist.js": {
       "bytes": 362046,
       "sha256": "30acafbb2dd6d3063a724b7d79406a334e9dac6defc5f5bc721782299d0735e8"
     },
     "data.news.js": {
-      "bytes": 566181,
-      "sha256": "38649c66c2ff47c35b4eeaf6e2a18a4f8c07d615db9f4905fe805c31750bf352"
+      "bytes": 568082,
+      "sha256": "84a7ad9b66777ee069c966fe29034e37574b54f976c2a46f60925ea19cd9e266"
     },
     "data.org.js": {
       "bytes": 821016,
@@ -74,7 +74,7 @@
     },
     "index.html": {
       "bytes": 866828,
-      "sha256": "9fa4bdeeb530cf69b08afc50ce0c92394344ca8f8e4f824b660d57be64cdf49e"
+      "sha256": "3b28d6806f36560a7edb4de8faccec6605dc09f5f651ccf5654e5ceb25f0d601"
     }
   },
   "modules": {
@@ -88,7 +88,7 @@
     },
     "health": {
       "errors": 0,
-      "generated": "2026-12-12 00:57",
+      "generated": "2026-12-12 13:05",
       "warnings": 2
     },
     "items": {
@@ -117,7 +117,7 @@
         "2026-12-11",
         "2026-12-12"
       ],
-      "historyExpect": "2026-12-12",
+      "historyExpect": "2026-12-11",
       "historyGenerated": "2026-12-12",
       "historyLatest": "2026-12-12",
       "historyStale": {
@@ -143,7 +143,7 @@
       "updated": "2026-12-12"
     },
     "overseaFlash": {
-      "count": 182,
+      "count": 186,
       "latestDate": "2026-12-12",
       "leads": 30,
       "leadsLatest": "2026-12-11"
@@ -155,12 +155,12 @@
   },
   "run": {
     "attempt": "1",
-    "baseSha": "8e13f745425431a7a8f36b2c74567e9b6585ef87",
-    "builtAt": "2026-12-12T01:17:18+00:00",
-    "id": "48911663650",
-    "scope": "metals",
-    "sourceHealth": "spot=success,history=success",
-    "workflow": "金属行情刷新（交易日）"
+    "baseSha": "89c6b6b5bace3dba32edd74a86f2ecf0e4cc2313",
+    "builtAt": "2026-12-12T13:05:16+00:00",
+    "id": "48973600326",
+    "scope": "daily",
+    "sourceHealth": "",
+    "workflow": "商机雷达每日更新"
   },
   "schema": 1
 }
